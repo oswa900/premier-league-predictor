@@ -6,8 +6,8 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 
 | Fase | Estado |
 |---|---|
-| 0. Base | En curso |
-| 1. Datos | Pendiente |
+| 0. Base | **Terminada** (30/11/2026) |
+| 1. Datos | Siguiente |
 | 2. Flujo completo | Pendiente: el diseño visual debe aprobarse antes de programar la web |
 | 3. Protocolo y modelos | Pendiente |
 | 4. Prueba de resultados (una sola vez) | Pendiente. **No se ha usado** |
@@ -35,8 +35,9 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 7. **Créditos de The Odds API:** máximo 200 al mes para este proyecto. Ninguna consulta puede llevar el total de la
    cuenta por encima de 440. Las consultas con costo no se reintentan.
 8. **Separación de la prueba:** el código de desarrollo no puede leer partidos desde el 01/08/2024.
-9. **Git:** commits locales de `oswa900`, sin coautores ni atribución. No se crea el repositorio en GitHub ni se sube nada
-   hasta que se pida.
+9. **Git:** commits de `oswa900`, sin coautores ni atribución. El 30/11/2026 se autorizó subir los cambios a
+   <https://github.com/oswa900/premier-league-predictor>, que es **público**. El historial se revisa antes de cada
+   subida, y no se reescribe el historial remoto sin permiso.
 
 ## Cambios durante el desarrollo
 
@@ -58,6 +59,12 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 - **Transparencia:** durante la auditoría se vieron algunos marcadores del periodo de prueba al revisar el formato de
   openfootball. No se calcularon métricas ni se usaron para elegir modelos o umbrales.
 
+- **Fase 0:** pasan 27 pruebas sin internet. También pasaron en un clon nuevo, dentro de una carpeta con espacios y
+  acentos, con dependencias instaladas desde los archivos bloqueados. El clon no incluía claves. Los controles de Git
+  detuvieron tres commits de prueba: uno con un archivo no permitido, otro con una identidad distinta y otro con
+  coautores. Al terminar, Liga MX tenía el mismo commit, no había cambios pendientes en Git y la huella de su tarea era
+  la misma. También coincidían el tamaño y la fecha de los archivos de su carpeta `config`.
+
 ## Comandos
 
 Desde la carpeta del proyecto, en PowerShell:
@@ -75,5 +82,5 @@ de The Odds API se lee desde Liga MX y no se copia.
 
 ## Siguiente paso
 
-Terminar la fase 0: hacer el primer commit y probar una instalación desde cero. Después, empezar la fase 1: revisar las
-condiciones pendientes (Wikipedia y Wikidata), descargar los originales y aplicar los controles de calidad.
+Fase 1: revisar las condiciones pendientes (Wikipedia y Wikidata), descargar los originales, relacionar los equipos por
+nombre exacto, cruzar las fuentes y aplicar los controles de calidad.
