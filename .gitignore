@@ -1,0 +1,21 @@
+# Secretos: nunca subir
+config/local.properties
+*.local.properties
+.env*
+
+# Datos descargados, modelos y registros: no se redistribuyen
+/data/
+/models/
+/logs/
+/reports/private/
+*.sqlite*
+
+# Entornos y compilación
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+web/dist/
+test-results/
+.vscode/
+.idea/

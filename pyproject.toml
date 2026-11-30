@@ -1,0 +1,10 @@
+[project]
+name = "premier-league-predictor"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-q --strict-markers -m 'not browser'"
+markers = ["browser: usa un navegador real; no se ejecuta con las pruebas normales"]

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Detiene el commit si la identidad, los archivos o su contenido no cumplen las reglas.
+exec ./.venv/Scripts/python.exe -I scripts/check_repo.py --history

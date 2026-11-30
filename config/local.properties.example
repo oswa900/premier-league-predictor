@@ -1,0 +1,6 @@
+# Copia este archivo como local.properties. Git ignora la copia.
+# Clave gratuita de https://www.football-data.org/ (no es football-data.co.uk).
+FOOTBALL_DATA_ORG_KEY=
+
+# La clave de The Odds API se lee de ../liga-mx-predictor/config/local.properties.
+# No la copies aquí.

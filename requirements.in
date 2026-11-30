@@ -1,0 +1,8 @@
+# Dependencias directas de la aplicación. Se justifican en docs/arquitectura.md.
+numpy
+scipy
+scikit-learn
+fastapi
+uvicorn
+httpx
+tzdata
