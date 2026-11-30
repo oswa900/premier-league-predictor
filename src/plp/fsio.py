@@ -24,7 +24,8 @@ def canonical_json(value: Any) -> bytes:
 def write_atomic(path: Path, data: bytes, *, attempts: int = 15) -> None:
     """Escribe en un archivo temporal de la misma carpeta y lo reemplaza en una sola operación."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    # Nombre corto: Windows suele limitar la ruta completa a 260 caracteres.
+    tmp = path.with_name(f".{uuid.uuid4().hex[:12]}.tmp")
     try:
         with open(tmp, "xb") as f:
             f.write(data)
