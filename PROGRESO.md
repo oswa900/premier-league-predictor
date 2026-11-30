@@ -7,8 +7,8 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 | Fase | Estado |
 |---|---|
 | 0. Base | **Terminada** (30/11/2026) |
-| 1. Datos | Siguiente |
-| 2. Flujo completo | Pendiente: el diseño visual debe aprobarse antes de programar la web |
+| 1. Datos | **Terminada** (30/11/2026) |
+| 2. Flujo completo | Siguiente. **El diseño visual debe aprobarse antes de programar la web** |
 | 3. Protocolo y modelos | Pendiente |
 | 4. Prueba de resultados (una sola vez) | Pendiente. **No se ha usado** |
 | 5. Mercado en vivo | Pendiente |
@@ -45,13 +45,23 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
   desactivó ni se evadió la protección. Se quitó pandas; NumPy, SQLite y `csv` cubren lo necesario. Las demás bibliotecas
   de Python cargaron bien. **Aún no se ha comprobado** si bloquea las herramientas de Node o el navegador de Playwright.
 
+- **Wikipedia sin API (30/11/2026):** `robots.txt` excluye `/w/`, donde está `api.php`. Solo se descargan artículos
+  normales, de uno en uno y con 5 segundos entre solicitudes. Se autorizó incluir el enlace a este proyecto en la
+  identificación (`User-Agent`), **solo para Wikipedia**.
+- **Rutas cortas (30/11/2026):** una prueba superó el límite de 260 caracteres de Windows. Los originales se guardan en
+  `objects/<huella>`, y sus nombres están en `manifest.jsonl`.
+- **Registros de `httpx` desactivados:** pueden mostrar URLs completas, y la clave de The Odds API va en la URL.
+- **Championship:** football-charts sirve como segunda fuente de 2023-24 a 2025-26.
+
 ## Comprobaciones
 
 - **football-data.org:** `GET /v4/competitions/PL` respondió 200 con la clave local y mostró la temporada 2026-27,
-  jornada 13. El plan gratis permite 10 consultas por minuto, según sus políticas. Faltan por probar las temporadas
-  anteriores, el retraso y los partidos europeos por club.
+  jornada 13. El plan gratis permite 10 consultas por minuto, según sus políticas. Permite las temporadas 2023-24 a
+  2025-26; 2022-23 respondió 403. Las consultas por club incluyen la Champions. **Falta medir el retraso.**
 - **The Odds API:** solo se hicieron consultas sin costo (`/sports` y `/events`). La liga es `soccer_epl`. La cuenta tenía
-  6 créditos usados y 494 disponibles. **Este proyecto ha gastado 0.** Falta comprobar los totales y el hándicap en `eu`.
+  6 créditos usados y 494 disponibles. Después se hizo **una prueba de 3 créditos**: los tres mercados están disponibles
+  en `eu`. La cuenta quedó con 9 usados y 491 disponibles. **Este proyecto ha gastado 3.** Solo 13 de los 20 partidos
+  cumplían el mínimo para evaluar el hándicap en líneas de media unidad.
 - **Liga MX, antes de empezar** (para comprobar al final que no cambió):
   - Commit: `9f512ba4016f66bab3b1c1a2de172e47cd203076`, sin cambios pendientes.
   - Huella SHA-256 del XML de la tarea `LigaMX-Predictor-Update`:
@@ -65,6 +75,12 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
   coautores. Al terminar, Liga MX tenía el mismo commit, no había cambios pendientes en Git y la huella de su tarea era
   la misma. También coincidían el tamaño y la fecha de los archivos de su carpeta `config`.
 
+- **Fase 1:** pasan 152 pruebas sin internet. Se aceptaron 22,168 partidos, en la versión `adf2d3041010c810`. Todos los
+  controles pasaron, y una segunda ejecución dio la misma versión. Los 40 partidos revisados coincidieron con los textos
+  originales. Los 6 conflictos son registros repetidos de football-charts; en cada caso, uno solo coincide exactamente
+  con openfootball. Para 2026-27 hay 120 resultados confirmados y ninguno sin confirmar. El detalle está en
+  [docs/datos.md](docs/datos.md).
+
 ## Comandos
 
 Desde la carpeta del proyecto, en PowerShell:
@@ -74,6 +90,13 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python -m pip install --require-hashes -r requirements.lock -r requirements-dev.lock
 git config core.hooksPath .githooks                       # Activa los controles de cada commit
 .\.venv\Scripts\python -m pytest                          # Pruebas sin internet
+
+$env:PYTHONPATH = 'src'                                  # Necesario en cada ventana para los comandos plp
+.\.venv\Scripts\python -m plp download                  # Descarga los originales históricos (unos 3 minutos)
+.\.venv\Scripts\python -m plp build                     # Cruza los datos y aplica los controles
+.\.venv\Scripts\python -m plp season                    # Actualiza la temporada actual (--offline: sin descargar)
+.\.venv\Scripts\python -m plp odds-check                # CUESTA hasta 3 créditos. No hace falta repetirlo
+
 .\.venv\Scripts\python scripts\check_repo.py --history    # Revisa el próximo commit y el historial
 ```
 
@@ -82,5 +105,5 @@ de The Odds API se lee desde Liga MX y no se copia.
 
 ## Siguiente paso
 
-Fase 1: revisar las condiciones pendientes (Wikipedia y Wikidata), descargar los originales, relacionar los equipos por
-nombre exacto, cruzar las fuentes y aplicar los controles de calidad.
+Fase 2: presentar el diseño de la portada y de un partido, en computadora y celular, y en modo claro y oscuro. **No se
+programa la web hasta que se apruebe.** Después, crear el primer flujo completo con la frecuencia histórica y Elo.

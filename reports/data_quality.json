@@ -1,0 +1,956 @@
+{
+  "counts": {
+    "dev": 20159,
+    "sealed": 2009
+  },
+  "ok": true,
+  "problems": [],
+  "reviews": [],
+  "seal_date": "2024-08-01",
+  "seasons": [
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2000-01",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2001-02",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2002-03",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2003-04",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2004-05",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2005-06",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2006-07",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2007-08",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2008-09",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2009-10",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2010-11",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2011-12",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2012-13",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2013-14",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2014-15",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2015-16",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2016-17",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2017-18",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2018-19",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2019-20",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2020-21",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2021-22",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2022-23",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 380,
+        "compared": 380
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "football-charts": {
+          "agreed": 380,
+          "compared": 380
+        },
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2023-24",
+      "second_sources": [
+        "football-charts",
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 380,
+        "compared": 380
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "football-charts": {
+          "agreed": 380,
+          "compared": 380
+        },
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2024-25",
+      "second_sources": [
+        "football-charts",
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 380,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 380,
+        "compared": 380
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 380,
+      "score_agreement": {
+        "football-charts": {
+          "agreed": 380,
+          "compared": 380
+        },
+        "wikipedia": {
+          "agreed": 380,
+          "compared": 380
+        }
+      },
+      "season": "2025-26",
+      "second_sources": [
+        "football-charts",
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 50,
+      "complete": false,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 380,
+      "league": "PL",
+      "played": 50,
+      "score_agreement": {
+        "wikipedia": {
+          "agreed": 50,
+          "compared": 50
+        }
+      },
+      "season": "2026-27",
+      "second_sources": [
+        "wikipedia"
+      ]
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2004-05",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2005-06",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2006-07",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2007-08",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2008-09",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2009-10",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2010-11",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2011-12",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2012-13",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2013-14",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2014-15",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2015-16",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2016-17",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2017-18",
+      "second_sources": []
+    },
+    {
+      "accepted": 551,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2018-19",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2019-20",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2020-21",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2021-22",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {},
+      "season": "2022-23",
+      "second_sources": []
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 552,
+        "compared": 552
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {
+        "football-charts": {
+          "agreed": 552,
+          "compared": 552
+        }
+      },
+      "season": "2023-24",
+      "second_sources": [
+        "football-charts"
+      ]
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 552,
+        "compared": 552
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {
+        "football-charts": {
+          "agreed": 552,
+          "compared": 552
+        }
+      },
+      "season": "2024-25",
+      "second_sources": [
+        "football-charts"
+      ]
+    },
+    {
+      "accepted": 552,
+      "complete": true,
+      "date_agreement": {
+        "agreed": 552,
+        "compared": 552
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 552,
+      "score_agreement": {
+        "football-charts": {
+          "agreed": 552,
+          "compared": 552
+        }
+      },
+      "season": "2025-26",
+      "second_sources": [
+        "football-charts"
+      ]
+    },
+    {
+      "accepted": 95,
+      "complete": false,
+      "date_agreement": {
+        "agreed": 0,
+        "compared": 0
+      },
+      "fixtures": 552,
+      "league": "CH",
+      "played": 95,
+      "score_agreement": {},
+      "season": "2026-27",
+      "second_sources": []
+    }
+  ],
+  "sha256": {
+    "dev": "4d1cc0c68c4e7541ea1b87763b200d959450a521f30c9652b24abd826f365b94",
+    "raw": "bdb01a77c8d77945fc986b097754ae8356fc4de27027e6ac557a8a55d20a084f",
+    "sealed": "120d06b46f98b84717f969820af6c096188ca79f41183cd9f07f292def666a59"
+  },
+  "sources": {
+    "football-charts": [
+      "zenodo-23348754"
+    ],
+    "openfootball": [
+      "9ee7a0c351805c99cc334478a9bf04b7d0432fec"
+    ],
+    "wikipedia": "27 revisiones"
+  },
+  "totals": {
+    "conflicts": 6,
+    "rejected": 1
+  },
+  "version": "adf2d3041010c810"
+}
