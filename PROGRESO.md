@@ -8,7 +8,7 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 |---|---|
 | 0. Base | **Terminada** (30/11/2026) |
 | 1. Datos | **Terminada** (30/11/2026) |
-| 2. Flujo completo | Siguiente. **El diseño visual debe aprobarse antes de programar la web** |
+| 2. Flujo completo | **En pausa: falta aprobar el diseño visual**. La web no se ha empezado a programar |
 | 3. Protocolo y modelos | Pendiente |
 | 4. Prueba de resultados (una sola vez) | Pendiente. **No se ha usado** |
 | 5. Mercado en vivo | Pendiente |
@@ -105,5 +105,18 @@ de The Odds API se lee desde Liga MX y no se copia.
 
 ## Siguiente paso
 
-Fase 2: presentar el diseño de la portada y de un partido, en computadora y celular, y en modo claro y oscuro. **No se
-programa la web hasta que se apruebe.** Después, crear el primer flujo completo con la frecuencia histórica y Elo.
+**Esperar la aprobación del diseño.** La propuesta, "Víspera", está en `reports/private/propuesta/` y no se sube a Git.
+Incluye la portada y un partido, en computadora y celular, y en modo claro y oscuro. Los partidos y horarios son reales;
+las probabilidades, las cuotas y los datos que influyen son inventados y están marcados como ejemplo.
+
+- **Idea:** la portada destaca el cierre de los pronósticos y agrupa los partidos por hora de inicio.
+- **Colores:** local en azul, empate en gris y visitante en naranja. El azul y el naranja pasaron el validador de
+  daltonismo en ambos temas. El texto y los porcentajes también identifican cada resultado.
+- **Tipografía:** Archivo 5.3.0, con licencia OFL-1.1. Si se aprueba, se guardará en el proyecto con su licencia, sin
+  servicios externos.
+- **Comprobado en Edge:** las 8 capturas no tuvieron errores de JavaScript ni contenido fuera de la pantalla. **No se
+  probaron los clics.**
+- **Por corregir al programar la web:** en la gráfica de cuotas, la etiqueta 1.46 cruza una línea de la cuadrícula.
+
+Si se aprueba, el siguiente paso es crear el primer flujo completo con la frecuencia histórica y Elo. También hay que
+comprobar si Smart App Control permite usar las herramientas de Node.
