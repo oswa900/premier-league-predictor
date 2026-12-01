@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "evaluable": false,
+  "display_book": "pinnacle",
+  "uncertainty_samples": 200,
+  "uncertainty_level": 0.9,
+  "max_model_change": 0.1,
+  "capture_window": ["17:00", "17:55"],
+  "reference_window_minutes": [15, 5]
+}

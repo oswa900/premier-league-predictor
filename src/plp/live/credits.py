@@ -10,7 +10,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Iterator
+from typing import Any, Iterator
 
 PLAN = 500
 PROJECT_LIMIT = 200
@@ -62,6 +62,23 @@ def parse_usage(headers: dict[str, str], seen_at: datetime) -> Usage | None:
     if used is None or remaining is None:
         return None
     return Usage(used, remaining, number("x-requests-last"), seen_at)
+
+
+def read_summary(path: Path, month: str) -> dict[str, Any]:
+    """Consumo para mostrarlo en la web. No crea ni modifica el registro."""
+    out: dict[str, Any] = {"month": month, "spent": 0, "by_purpose": {p: 0 for p in PURPOSES}, "account": None}
+    if not path.exists():
+        return out
+    with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)) as db:
+        for purpose, cost in db.execute(
+                "SELECT purpose, SUM(COALESCE(actual, reserved)) FROM attempts WHERE month = ? GROUP BY purpose",
+                (month,)):
+            out["by_purpose"][purpose] = cost
+        row = db.execute("SELECT used, remaining, seen_at FROM observations ORDER BY id DESC LIMIT 1").fetchone()
+    out["spent"] = sum(out["by_purpose"].values())
+    if row:
+        out["account"] = {"used": row[0], "remaining": row[1], "seen_at": row[2]}
+    return out
 
 
 class CreditLedger:

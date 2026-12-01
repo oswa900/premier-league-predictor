@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import sys
 from collections import Counter
 from datetime import datetime, timezone
+from logging.handlers import RotatingFileHandler
 from zoneinfo import ZoneInfo
 
 from plp.api.service import Service
@@ -16,10 +18,11 @@ from plp.data.reconcile import build
 from plp.data.teams import TeamError, Teams
 from plp.data.managers import ManagerError
 from plp.evaluation.protocol import ProtocolError, load as load_protocol
-from plp.fsio import write_json
+from plp.fsio import read_json, write_json
 from plp.live.credits import CreditLedger, CreditsBlocked
-from plp.live.forecast import ForecastError, update_history
+from plp.live.forecast import ForecastError
 from plp.live.ledger import LedgerError
+from plp.live.production import ModelError, rollback, unpin
 from plp.live.oddsapi import MARKETS, OddsApi, OddsApiError
 from plp.live.season import SeasonError, rebuild, refresh
 from plp.lock import Busy, ProcessLock
@@ -149,10 +152,40 @@ def _mexico(value: str) -> str:
     return f"{datetime.fromisoformat(value).astimezone(MEXICO):%d/%m/%Y %H:%M}"
 
 
-def cmd_forecast(paths: Paths, args: argparse.Namespace) -> int:
-    done = update_history(paths, _now)
-    print(f"Historial: {done['forecast']} pronósticos guardados, {done['missed']} perdidos, "
-          f"{done['result']} cerrados y {done['withdrawn']} retirados")
+def _file_log(paths: Paths) -> None:
+    """Guarda los errores en un archivo limitado a 1 MB y conserva tres copias. No incluye claves ni URLs."""
+    logger = logging.getLogger("plp")
+    if not logger.handlers:
+        paths.logs.mkdir(parents=True, exist_ok=True)
+        handler = RotatingFileHandler(paths.logs / "vispera.log", maxBytes=1_000_000, backupCount=3,
+                                      encoding="utf-8")
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+
+
+def cmd_update(paths: Paths, args: argparse.Namespace) -> int:
+    from plp.live.tick import run_tick
+
+    _file_log(paths)
+    # --auto solo hace lo que corresponde a esta hora. Sin esa opción, también actualiza los datos.
+    run_tick(paths, force=not args.auto)
+    steps = (read_json(paths.live / "status.json") or {}).get("steps", {})
+    names = {"season": "Temporada", "data": "Datos", "model": "Modelo", "captures": "Capturas",
+             "forecasts": "Pronósticos", "history": "Historial", "schedule": "Próxima captura"}
+    for key, name in names.items():
+        s = steps.get(key)
+        if s and sys.stdout is not None:
+            print(f"  {name}: {'correcto' if s['ok'] else 'ERROR. ' + s['error']} ({_mexico(s['at'])})")
+    return 0 if all(s["ok"] for s in steps.values()) else 1
+
+
+def cmd_rollback(paths: Paths, args: argparse.Namespace) -> int:
+    if args.release:
+        unpin(paths)
+        print("El modelo volverá a actualizarse automáticamente.")
+    else:
+        print(f"Modelo activo: {rollback(paths, load_protocol())}. Se mantendrá hasta usar rollback --release.")
     return 0
 
 
@@ -166,8 +199,8 @@ def cmd_today(paths: Paths, args: argparse.Namespace) -> int:
     for d in data["days"]:
         print(f"\n{d['day']} (fecha de Londres). Cierre: {_mexico(d['decision'])}")
         for m in d["matches"]:
-            p = m["prediction"]
-            odds = " / ".join(f"{100 * x:.1f}%" for x in p["elo"]) if p else "-"
+            p = m["outcomes"]
+            odds = " / ".join(f"{100 * x:.1f}%" for x in p) if p else "-"
             print(f"  {_mexico(m['kickoff'])[11:]}  {m['home']['name']} - {m['away']['name']}: {odds} "
                   f"({labels[m['state']]})")
             for problem in m["problems"]:
@@ -181,6 +214,8 @@ def cmd_history(paths: Paths, args: argparse.Namespace) -> int:
     c = data["counts"]
     print(f"Historial sin cambios detectados. Pendientes: {c['pending']}. Cerrados: {c['closed']}. "
           f"Perdidos: {c['missed']}. Retirados: {c['withdrawn']}.")
+    k = data["capture_counts"]
+    print(f"Capturas de cuotas: {k['captured']} correctas, {k['failed']} fallidas y {k['missed']} perdidas.")
     for i in data["items"]:
         score = "-".join(map(str, i["score"])) if i["score"] else "sin resultado"
         print(f"  {i['day']}  {i['home']['name']} - {i['away']['name']}: {i['status']}, {score}")
@@ -190,6 +225,7 @@ def cmd_history(paths: Paths, args: argparse.Namespace) -> int:
 def cmd_serve(paths: Paths, args: argparse.Namespace) -> int:
     from plp.api.server import HOST, serve
 
+    _file_log(paths)
     print(f"Abre http://{HOST}:{args.port}. Para cerrar, pulsa Ctrl+C.", flush=True)
     serve(paths, args.port)
     return 0
@@ -264,8 +300,12 @@ def build_parser() -> argparse.ArgumentParser:
     test.add_argument("--confirm", help="confirmación para usar la prueba")
     test.add_argument("--workers", type=int, help="cantidad de procesos; no cambia los resultados")
     test.set_defaults(run=cmd_test, writes=True)
-    forecast = commands.add_parser("forecast", help="guarda los pronósticos a tiempo y cierra los terminados")
-    forecast.set_defaults(run=cmd_forecast, writes=True)
+    update = commands.add_parser("update", help="actualiza datos, modelo, capturas, pronósticos e historial")
+    update.add_argument("--auto", action="store_true", help="solo hace lo que corresponde a esta hora")
+    update.set_defaults(run=cmd_update, writes=True)
+    back = commands.add_parser("rollback", help="vuelve al modelo anterior")
+    back.add_argument("--release", action="store_true", help="permite que el modelo vuelva a actualizarse")
+    back.set_defaults(run=cmd_rollback, writes=True)
     today = commands.add_parser("today", help="muestra los próximos partidos")
     today.add_argument("--json", action="store_true", help="muestra los mismos datos que recibe la web")
     today.set_defaults(run=cmd_today, writes=False)
@@ -279,7 +319,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
+        if stream is not None and hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     args = build_parser().parse_args(argv)
     paths = default_paths()
@@ -291,6 +331,6 @@ def main(argv: list[str] | None = None) -> int:
     except Busy as e:
         print(e, file=sys.stderr)
         return 2
-    except (DataError, ForecastError, LedgerError, ManagerError, ProtocolError) as e:
+    except (DataError, ForecastError, LedgerError, ManagerError, ModelError, ProtocolError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1

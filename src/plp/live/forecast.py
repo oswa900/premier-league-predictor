@@ -1,7 +1,7 @@
 """Pronósticos de los próximos partidos, con una hora de decisión fija.
 
-Este módulo lee los resultados recientes, incluidos los del periodo de prueba, para actualizar la fuerza de los equipos.
-Solo calcula pronósticos: NO calcula métricas con esos resultados.
+Este módulo lee los resultados recientes, incluidos los que se usaron en la prueba, para actualizar el modelo. Solo
+calcula pronósticos: NO calcula métricas con esos resultados.
 """
 
 from __future__ import annotations
@@ -9,27 +9,28 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
-from typing import Any, Callable
+from typing import Any, Callable, Sequence
 
 from plp.data.builds import current, load_dev, load_sealed
 from plp.data.reconcile import Match
 from plp.fsio import canonical_json, read_json, sha256
+from plp.live.captures import decision_capture, quoted_options
 from plp.live.ledger import Ledger
+from plp.live.production import Model, predict
 from plp.live.season import FDO
-from plp.models.reference import EloParams, elo_probabilities, elo_ratings, frequency
+from plp.models.reference import frequency
 from plp.paths import Paths
 from plp.sources.parsers import LONDON, decision_cutoff
 
-MODEL = "pilot-elo-1"
-PARAMS = EloParams()
 WINDOW = timedelta(hours=1)
 """Los pronósticos se guardan durante la hora anterior a la decisión."""
 
 # Las decisiones anteriores no cuentan como perdidas: el historial todavía no existía.
 PILOT_START = datetime(2026, 12, 1, tzinfo=timezone.utc)
 
-# Solo estos estados tienen una hora confirmada y permiten un pronóstico evaluable.
+# Solo estos estados tienen una hora confirmada.
 CONFIRMED = {"TIMED"}
+NOT_PLAYED = ("POSTPONED", "CANCELLED", "AWARDED")
 
 
 class ForecastError(RuntimeError):
@@ -53,47 +54,41 @@ def decision_time(day: date) -> datetime:
     return datetime.combine(day - timedelta(days=1), time(18), LONDON).astimezone(timezone.utc)
 
 
+def model_cutoff(now: datetime) -> date:
+    """Última fecha permitida para los partidos de mañana: es D−2."""
+    return now.astimezone(LONDON).date() - timedelta(days=1)
+
+
 class Forecaster:
-    """Carga los datos una vez y calcula los pronósticos de cualquier partido pendiente."""
+    """Datos del flujo en vivo y reglas para usarlos."""
 
     def __init__(self, paths: Paths) -> None:
         season = read_json(paths.operational / "season.json")
         if season is None:
             raise ForecastError("Falta actualizar la temporada actual")
         _, report = current(paths)
-        history = [*load_dev(paths), *load_sealed(paths)]
         self.season: dict[str, Any] = season
-        self.matches = combine(history, season)
+        self.matches = combine([*load_dev(paths), *load_sealed(paths)], season)
+        # Una descarga nueva con los mismos resultados no cambia el modelo.
         self.data_version = sha256(canonical_json(
-            {"build": report["version"], "origin": season["origin"], "results": season["results"]}))[:16]
-        self._ratings: dict[date, dict[str, float]] = {}
+            {"build": report["version"], "results": season["results"]}))[:16]
         self._frequency: dict[date, tuple[float, float, float]] = {}
 
     def fixtures(self) -> list[dict[str, Any]]:
         return list(self.season["fixtures"])
 
-    def predict(self, home: str, away: str, day: date) -> dict[str, Any]:
-        cutoff = decision_cutoff(day)
-        if cutoff not in self._ratings:
-            self._ratings[cutoff] = elo_ratings(self.matches, cutoff, PARAMS)
-            self._frequency[cutoff] = frequency(self.matches, cutoff)
-        ratings = self._ratings[cutoff]
-        if home == away or home not in ratings or away not in ratings:
-            raise ForecastError("Los equipos no son válidos o no tienen historial")
-        difference = ratings[home] + PARAMS.home - ratings[away]
-        return {
-            "model": MODEL,
-            "cutoff": cutoff.isoformat(),
-            "elo": list(elo_probabilities(difference, PARAMS.draw)),
-            "frequency": list(self._frequency[cutoff]),
-            "ratings": {"home": ratings[home], "away": ratings[away], "home_advantage": PARAMS.home},
-            # Qué cambiaría al quitar un solo dato. Es una comparación dentro del modelo, no una causa.
-            "without_strength": list(elo_probabilities(PARAMS.home, PARAMS.draw)),
-            "without_home": list(elo_probabilities(difference - PARAMS.home, PARAMS.draw)),
-        }
+    def predict(
+        self, model: Model, live: dict[str, Any], home: str, away: str, day: date,
+        extra: Sequence[tuple[str, str, float | None]] = (),
+    ) -> dict[str, Any]:
+        # La frecuencia usa la misma fecha que el modelo, para comparar con los mismos datos.
+        if model.cutoff not in self._frequency:
+            self._frequency[model.cutoff] = frequency(self.matches, model.cutoff)
+        return {**predict(model, home, away, day, live, extra=extra),
+                "frequency": list(self._frequency[model.cutoff])}
 
-    def problems(self, fixture: dict[str, Any]) -> list[str]:
-        """Motivos por los que el pronóstico no tendría todos los datos que exige la regla D−2."""
+    def data_problems(self, fixture: dict[str, Any]) -> list[str]:
+        """Motivos por los que faltan datos exigidos por la regla D−2."""
         day = date.fromisoformat(fixture["day"])
         cutoff = decision_cutoff(day).isoformat()
         out = []
@@ -103,12 +98,23 @@ class Forecaster:
         end = datetime.combine(decision_cutoff(day) + timedelta(days=1), time(0), LONDON)
         for source in ("wikipedia", FDO):
             if datetime.fromisoformat(self.season["origin"][source]["fetched_at"]) < end:
-                out.append(f"Falta actualizar {source} después del {cutoff}")
+                name = "Wikipedia" if source == "wikipedia" else source
+                out.append(f"Falta actualizar {name} después del {cutoff}")
         if any(p["day"] <= cutoff for p in self.season["pending"]):
             out.append(f"Hay resultados sin confirmar hasta el {cutoff}")
         unfinished = ("SCHEDULED", "TIMED", "IN_PLAY", "PAUSED", "SUSPENDED")
         if any(f["day"] <= cutoff and f["status"] in unfinished for f in self.season["fixtures"]):
             out.append(f"Hay partidos sin resultado hasta el {cutoff}")
+        return out
+
+    def problems(self, fixture: dict[str, Any], model: Model, *, pinned: bool) -> list[str]:
+        out = self.data_problems(fixture)
+        if model.cutoff != decision_cutoff(date.fromisoformat(fixture["day"])):
+            out.append(f"El modelo usa datos hasta el {model.cutoff}")
+        elif model.data_version != self.data_version:
+            out.append("El modelo no incluye los últimos resultados")
+        if pinned:
+            out.append("Se usa una versión anterior del modelo")
         return out
 
 
@@ -139,33 +145,46 @@ def open_ledger(paths: Paths) -> Ledger:
     return Ledger(paths.live / "history")
 
 
-def update_history(paths: Paths, clock: Callable[[], datetime]) -> Counter[str]:
-    """Guarda pronósticos, registra los perdidos y cierra los terminados. Debe usarse dentro del bloqueo."""
-    forecaster = Forecaster(paths)
-    ledger = open_ledger(paths)
-    done: Counter[str] = Counter()
+def save_forecasts(
+    ledger: Ledger, forecaster: Forecaster, model: Model, live: dict[str, Any], clock: Callable[[], datetime],
+    *, pinned: bool,
+) -> int:
+    """Guarda los pronósticos que se cierran en la próxima hora. Debe usarse dentro del bloqueo."""
     records = ledger.read()
     closed = {r["data"]["fixture"] for r in records if r["kind"] in ("forecast", "missed")}
-    label = forecaster.season["season"]
-
+    saved = 0
     for f in forecaster.fixtures():
-        decision = decision_time(date.fromisoformat(f["day"]))
-        key = forecast_key(label, f["home"], f["away"], f["day"])
-        if key in closed or not decision - WINDOW <= clock() < decision:
+        day = date.fromisoformat(f["day"])
+        decision = decision_time(day)
+        key = forecast_key(forecaster.season["season"], f["home"], f["away"], f["day"])
+        if key in closed or f["status"] in NOT_PLAYED or not decision - WINDOW <= clock() < decision:
             continue
+        capture = decision_capture(records, f["home"], f["away"], f["day"], decision)
         data = {
             "fixture": key, "home": f["home"], "away": f["away"], "day": f["day"], "kickoff": f["kickoff"],
             "decision": decision.isoformat(), "phase": "pilot", "evaluable": False,
-            "problems": forecaster.problems(f), "data_version": forecaster.data_version,
-            "prediction": forecaster.predict(f["home"], f["away"], date.fromisoformat(f["day"])), "price": None,
+            "problems": forecaster.problems(f, model, pinned=pinned), "data_version": forecaster.data_version,
+            "origin": forecaster.season["origin"],
+            "prediction": forecaster.predict(model, live, f["home"], f["away"], day, quoted_options(capture)),
+            "price": capture,
         }
         # La hora se consulta de nuevo justo antes de guardar: el cálculo pudo terminar tarde.
         now = clock()
         if now < decision:
             ledger.append("forecast", data, now)
             closed.add(key)
-            done["forecast"] += 1
+            saved += 1
+    return saved
 
+
+def settle_history(
+    ledger: Ledger, forecaster: Forecaster, clock: Callable[[], datetime]
+) -> Counter[str]:
+    """Registra los pronósticos perdidos, retirados y cerrados. Debe usarse dentro del bloqueo."""
+    done: Counter[str] = Counter()
+    records = ledger.read()
+    label = forecaster.season["season"]
+    closed = {r["data"]["fixture"] for r in records if r["kind"] in ("forecast", "missed")}
     everything = [*forecaster.season["fixtures"], *forecaster.season["results"]]
     for f in sorted(everything, key=lambda x: (x["day"], x["home"])):
         decision = decision_time(date.fromisoformat(f["day"]))
@@ -196,7 +215,7 @@ def update_history(paths: Paths, clock: Callable[[], datetime]) -> Counter[str]:
         f, pair = r["data"], (r["data"]["home"], r["data"]["away"])
         final, waiting = results.get(pair), pending.get(pair)
         moved = (final or waiting or f)["day"] != f["day"]
-        if moved or (waiting and waiting["status"] in ("POSTPONED", "CANCELLED", "AWARDED")):
+        if moved or (waiting and waiting["status"] in NOT_PLAYED):
             reason = "El partido cambió de fecha" if moved else "El partido no se jugó en la fecha prevista"
             ledger.append("withdrawn", {"fixture": f["fixture"], "reason": reason}, clock())
             done["withdrawn"] += 1
