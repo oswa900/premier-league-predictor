@@ -9,7 +9,7 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 | 0. Base | **Terminada** (30/11/2026) |
 | 1. Datos | **Terminada** (30/11/2026) |
 | 2. Flujo completo | **Terminada** (30/11/2026). Se aprobaron el nombre "Víspera" y el diseño |
-| 3. Protocolo y modelos | Siguiente |
+| 3. Protocolo y modelos | En curso: **protocolo fijado antes de entrenar** |
 | 4. Prueba de resultados (una sola vez) | Pendiente. **No se ha usado** |
 | 5. Mercado en vivo | Pendiente |
 | 6. Automatización | Pendiente: pedir permiso antes de crear la tarea de Windows |
@@ -65,6 +65,13 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 - **`live/forecast.py` lee los datos reservados para la prueba**, solo para actualizar la fuerza de los equipos. No
   calcula métricas con ellos.
 
+- **Protocolo 1 (30/11/2026):** [docs/protocolo.md](docs/protocolo.md) y `config/protocol.json`, con sus huellas en
+  `config/protocol.lock.json`. Incluye 36 configuraciones. Cuando se publicó, **no se había entrenado ni evaluado ningún
+  modelo**. Si cambia, el programa no lo acepta.
+- **Variables:** los cambios de técnico pueden competir, porque al menos el 95% tiene equipo y fecha en cada una de las 24
+  temporadas de desarrollo (249 nombramientos). Los viajes no compiten: Wikidata respondió 403 y no se intentó con otra
+  identificación. El descanso con Champions tampoco, porque faltan las demás copas europeas y las inglesas.
+
 ## Comprobaciones
 
 - **football-data.org:** `GET /v4/competitions/PL` respondió 200 con la clave local y mostró la temporada 2026-27,
@@ -112,5 +119,5 @@ historial:
 
 ## Siguiente paso
 
-Fase 3: escribir el protocolo y guardar su huella en un commit **antes de entrenar**. Después, implementar las métricas,
-los modelos y la validación temporal anidada, solo con los datos de desarrollo.
+Fase 3: implementar las métricas, los modelos y la validación anidada como indica el protocolo. Probar primero los
+cálculos con datos inventados y después ejecutar la validación, solo con datos de desarrollo.

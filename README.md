@@ -85,7 +85,7 @@ el pronóstico quedará como perdido la próxima vez que uses `forecast`.
 ## Pruebas
 
 ```powershell
-.\.venv\Scripts\python -m pytest              # 210 pruebas, sin internet
+.\.venv\Scripts\python -m pytest              # 225 pruebas, sin internet
 .\.venv\Scripts\python -m pytest -m browser   # 19 pruebas con Microsoft Edge; primero compila la web
 ```
 
@@ -96,6 +96,7 @@ otra, cambia `NAME` y `EMAIL` en `scripts/check_repo.py`.
 ## Documentación
 
 - [Datos](docs/datos.md): fuentes, permisos, controles, licencias y limitaciones.
+- [Protocolo](docs/protocolo.md): reglas de evaluación, fijadas antes de entrenar.
 - [Progreso](PROGRESO.md): decisiones, comprobaciones y siguiente paso.
 
 ## Fuentes y licencias

@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "seed": 20261130,
+  "data": {
+    "build": "adf2d3041010c810",
+    "seal_date": "2024-08-01",
+    "cutoff_days_before_match": 2,
+    "first_classifier_season": 2005,
+    "pandemic": ["2020-06-17", "2021-05-23"],
+    "min_special_cases": 200,
+    "max_special_effect": 0.05
+  },
+  "evaluation": {
+    "first_prediction_season": 2013,
+    "outer_seasons": [2019, 2020, 2021, 2022, 2023],
+    "inner_seasons": 3,
+    "calibration_seasons": 3,
+    "temperature_range": [0.5, 2.0],
+    "bootstrap_samples": 10000,
+    "ece_bins": 10
+  },
+  "selection": {
+    "max_configurations": 40,
+    "min_improvement": 0.002,
+    "min_seasons_better": 4,
+    "alpha": 0.05,
+    "family_order": ["frequency", "elo", "poisson", "dixon_coles", "bayes", "logistic", "boosting", "ensemble"],
+    "reference_only": ["naive_bayes"]
+  },
+  "goals": {
+    "max_goals": 15,
+    "window_half_lives": 5,
+    "home_prior": [0.25, 0.2],
+    "pandemic_prior_sd": 0.15,
+    "championship_gap_prior": [0.2, 0.1],
+    "rho_range": [-0.2, 0.2],
+    "base": {"half_life": 365, "team_sd": 0.3}
+  },
+  "elo": {"home": 65, "start_pl": 1500, "start_ch": 1350, "logistic_c": 1.0, "base_k": 20},
+  "bayes": {
+    "initial_sd": 0.35,
+    "quadrature_points": 7,
+    "simulation": {
+      "teams": 20, "seasons": 3, "repetitions": 5, "min_correlation": 0.8, "coverage_90": [0.8, 0.97]
+    }
+  },
+  "features": {
+    "recent_matches": 6,
+    "shrinkage_matches": 3,
+    "max_rest_days": 14,
+    "new_manager_days": 60,
+    "groups": {
+      "base": ["elo_difference", "log_goals_home", "log_goals_away"],
+      "form": ["home_points", "away_points", "home_goal_difference", "away_goal_difference"],
+      "venue": ["home_goal_difference_at_home", "away_goal_difference_away"],
+      "rest": ["home_rest", "away_rest", "home_matches_14_days", "away_matches_14_days"],
+      "promoted": ["home_promoted", "away_promoted"],
+      "manager": ["home_new_manager", "away_new_manager"]
+    },
+    "special": ["home_promoted", "away_promoted", "home_new_manager", "away_new_manager"]
+  },
+  "configurations": [
+    {"id": "frequency", "family": "frequency"},
+
+    {"id": "elo-k15", "family": "elo", "k": 15},
+    {"id": "elo-k20", "family": "elo", "k": 20},
+    {"id": "elo-k30", "family": "elo", "k": 30},
+
+    {"id": "poisson-h730", "family": "poisson", "half_life": 730, "team_sd": 0.3},
+    {"id": "poisson-h365", "family": "poisson", "half_life": 365, "team_sd": 0.3},
+    {"id": "poisson-h180", "family": "poisson", "half_life": 180, "team_sd": 0.3},
+
+    {"id": "dc-h730-s20", "family": "dixon_coles", "half_life": 730, "team_sd": 0.2},
+    {"id": "dc-h730-s40", "family": "dixon_coles", "half_life": 730, "team_sd": 0.4},
+    {"id": "dc-h365-s20", "family": "dixon_coles", "half_life": 365, "team_sd": 0.2},
+    {"id": "dc-h365-s40", "family": "dixon_coles", "half_life": 365, "team_sd": 0.4},
+    {"id": "dc-h180-s20", "family": "dixon_coles", "half_life": 180, "team_sd": 0.2},
+    {"id": "dc-h180-s40", "family": "dixon_coles", "half_life": 180, "team_sd": 0.4},
+
+    {"id": "bayes-q08", "family": "bayes", "yearly_sd": 0.08},
+    {"id": "bayes-q15", "family": "bayes", "yearly_sd": 0.15},
+    {"id": "bayes-q25", "family": "bayes", "yearly_sd": 0.25},
+
+    {"id": "logit-base-c001", "family": "logistic", "groups": ["base"], "c": 0.01},
+    {"id": "logit-base-c01", "family": "logistic", "groups": ["base"], "c": 0.1},
+    {"id": "logit-form-c001", "family": "logistic", "groups": ["base", "form"], "c": 0.01},
+    {"id": "logit-form-c01", "family": "logistic", "groups": ["base", "form"], "c": 0.1},
+    {"id": "logit-venue-c001", "family": "logistic", "groups": ["base", "venue"], "c": 0.01},
+    {"id": "logit-venue-c01", "family": "logistic", "groups": ["base", "venue"], "c": 0.1},
+    {"id": "logit-rest-c001", "family": "logistic", "groups": ["base", "rest"], "c": 0.01},
+    {"id": "logit-rest-c01", "family": "logistic", "groups": ["base", "rest"], "c": 0.1},
+    {"id": "logit-promoted-c001", "family": "logistic", "groups": ["base", "promoted"], "c": 0.01},
+    {"id": "logit-promoted-c01", "family": "logistic", "groups": ["base", "promoted"], "c": 0.1},
+    {"id": "logit-manager-c001", "family": "logistic", "groups": ["base", "manager"], "c": 0.01},
+    {"id": "logit-manager-c01", "family": "logistic", "groups": ["base", "manager"], "c": 0.1},
+    {"id": "logit-all-c001", "family": "logistic", "groups": ["base", "form", "venue", "rest", "promoted", "manager"], "c": 0.01},
+    {"id": "logit-all-c01", "family": "logistic", "groups": ["base", "form", "venue", "rest", "promoted", "manager"], "c": 0.1},
+
+    {"id": "naive-bayes", "family": "naive_bayes", "groups": ["base", "form", "venue", "rest", "promoted", "manager"]},
+
+    {"id": "boost-base-l4", "family": "boosting", "groups": ["base"], "leaves": 4},
+    {"id": "boost-base-l8", "family": "boosting", "groups": ["base"], "leaves": 8},
+    {"id": "boost-all-l4", "family": "boosting", "groups": ["base", "form", "venue", "rest", "promoted", "manager"], "leaves": 4},
+    {"id": "boost-all-l8", "family": "boosting", "groups": ["base", "form", "venue", "rest", "promoted", "manager"], "leaves": 8},
+
+    {"id": "ensemble", "family": "ensemble", "members": ["elo-k20", "dc-h365-s20", "bayes-q15", "logit-base-c01"]}
+  ],
+  "boosting": {"learning_rate": 0.05, "iterations": 100, "min_samples_leaf": 100, "l2": 10.0},
+  "test": {
+    "seasons": [2024, 2025, 2026],
+    "last_match_day": "2026-09-20",
+    "reference_family": "elo",
+    "alpha": 0.05
+  },
+  "live": {
+    "decision_london": "18:00",
+    "margin_method": "power",
+    "sensitivity_methods": ["proportional", "shin"],
+    "market_weight": 0.9,
+    "model_weight": 0.1,
+    "block_a": 380,
+    "block_b_min": 1570,
+    "power": 0.8,
+    "alpha": 0.05,
+    "markets": ["h2h", "totals_2.5", "spreads_half"],
+    "min_books": {"h2h": 5, "totals": 3, "spreads": 3},
+    "implied_margin": [0.97, 1.2],
+    "max_price_age_minutes": 30,
+    "max_ece_excess": 0.005,
+    "price_haircut": 0.98,
+    "min_expected_value": 0.03,
+    "stress": [0.01, 0.02, 0.03],
+    "min_bets": 100,
+    "min_reference_coverage": 0.8,
+    "reference_window_minutes": 15,
+    "pause_matches": 100
+  }
+}
