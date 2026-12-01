@@ -289,6 +289,8 @@ def test_numbers_match_the_service(site, tab):
     p = tab().page
     p.goto(site.url)
     expect(p.locator(".match")).to_have_count(4)
+    expect(p.locator(".guide dt")).to_have_text(
+        ["Datos", "Piloto", "Sin evidencia", "Vista previa", "Guardado", "No se guardó"])
     for i, m in enumerate(service.home()["days"][0]["matches"]):
         row = p.locator(".match").nth(i)
         assert row.locator(".teams span").all_inner_texts() == [m["home"]["name"], m["away"]["name"]]

@@ -11,7 +11,7 @@ import {
   optionName, percent, plural, seasonName, shortDay, shortMoment, signed, signedPercent, tabDay, targetName,
 } from "./format";
 import { PredictionBlocks } from "./match";
-import { Bar, Cell, Legend, Loaded, RecentList, errorText, marketReason, useData } from "./ui";
+import { Bar, Cell, Guide, Legend, Loaded, RecentList, errorText, marketReason, useData } from "./ui";
 
 // Portada
 
@@ -69,7 +69,10 @@ export function HomePage({ selected }: { selected: string }) {
                   {day ? (
                     <>
                       <div class="headline"><h1>{longDay(day.day)}</h1><Legend /></div>
-                      <p><b>Sin apuesta.</b> {marketReason(home.markets)} Los pronósticos son informativos.</p>
+                      <p>
+                        <b>Sin apuesta.</b> {marketReason(home.markets)} Los pronósticos son informativos y se calculan con
+                        resultados de partidos ya jugados.
+                      </p>
                       {[...slots].map(([kickoff, matches]) => (
                         <div class="slot" key={kickoff}>
                           <div class="when"><b>{inMexico(kickoff)}</b><span class="small">{inLondon(kickoff)} en Londres</span></div>
@@ -99,6 +102,10 @@ export function HomePage({ selected }: { selected: string }) {
                   <section>
                     <h2>Datos</h2>
                     <p class="small">Resultados consultados el {momentInMexico(home.updated)}.</p>
+                  </section>
+                  <section>
+                    <h2>Cómo leer los pronósticos</h2>
+                    <Guide />
                   </section>
                 </aside>
               </div>

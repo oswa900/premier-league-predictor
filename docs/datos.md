@@ -214,7 +214,7 @@ se conoce la fecha oficial de reinicio de los créditos.
 | `data/raw/` | Originales históricos. `manifest.jsonl` guarda su URL, fecha, SHA-256 y versión | No |
 | `data/processed/` | Versiones de los datos y versión activa. Si falla un control, sigue activa la anterior | No |
 | `data/operational/` | Datos de football-data.org y datos que dependen de ellos. Se puede borrar toda la carpeta | No |
-| `data/live/` | Cuotas, artículos de la temporada actual, créditos, estado de la actualización e historial. **El historial también contiene datos de football-data.org**, y esta carpeta no se puede descargar otra vez | No |
+| `data/live/` | Cuotas, artículos de la temporada actual, créditos, estado de la actualización e historial. **El historial también contiene datos de football-data.org**, y esta carpeta no se puede descargar otra vez: haz [copias de seguridad](uso.md#copias-de-seguridad) | No |
 | `models/` | Versiones del modelo en vivo y versión activa, con sus huellas | No |
 | `logs/` | Registro de errores, sin claves | No |
 | `reports/data_quality.json` | Informe de calidad sin marcadores | Sí |
@@ -225,6 +225,9 @@ Los originales nunca se sobrescriben. Si su huella SHA-256 no coincide, el progr
 se lee de Liga MX y no se copia.
 
 ## Licencias
+
+La [licencia MIT](../LICENSE) cubre el código del proyecto. **Los datos de las fuentes y la tipografía tienen sus propias
+condiciones:**
 
 - **openfootball:** CC0.
 - **Wikipedia:** el texto usa CC BY-SA 4.0. El manifiesto guarda el artículo y la revisión usados. Cada solicitud incluye

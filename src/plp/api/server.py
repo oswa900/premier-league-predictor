@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import logging
 import secrets
+import socket
 import threading
+import webbrowser
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Awaitable, Callable
@@ -213,8 +215,53 @@ def _error(code: int, message: str) -> JSONResponse:
     return JSONResponse({"error": message}, status_code=code)
 
 
-def serve(paths: Paths, port: int = PORT) -> None:
+def running(port: int) -> bool | None:
+    """True si Víspera ya usa el puerto, False si lo usa otro programa y None si está libre."""
+    import httpx
+
+    try:
+        socket.create_connection((HOST, port), timeout=1).close()
+    except OSError:
+        return None
+    try:
+        # No se usa el proxy: la consulta no debe salir de esta PC.
+        data = httpx.get(f"http://{HOST}:{port}/api/update", timeout=5, trust_env=False).json()
+        return isinstance(data, dict) and set(data) == {"running", "error", "wait_seconds"}
+    except (httpx.HTTPError, ValueError):
+        return False
+
+
+def serve(
+    paths: Paths, port: int = PORT, *, browser: bool = False, open_url: Callable[[str], Any] = webbrowser.open
+) -> int:
+    """Inicia la web. Con `browser`, también abre el navegador cuando el servidor está listo."""
     import uvicorn
 
-    uvicorn.run(create_app(paths, port=port), host=HOST, port=port, log_level="warning", access_log=False,
-                server_header=False, proxy_headers=False)
+    url = f"http://{HOST}:{port}/"
+    current = running(port)
+    if current is False:
+        print(f"Otro programa usa el puerto {port}. Ciérralo o elige otro puerto con --port.", flush=True)
+        return 1
+    if current:
+        print(f"Víspera ya está abierta en {url}", flush=True)
+        if browser:
+            open_url(url)
+        return 0
+
+    class Server(uvicorn.Server):
+        async def startup(self, sockets: list[socket.socket] | None = None) -> None:
+            await super().startup(sockets)
+            if self.started:
+                print(f"Víspera está abierta en {url}\nPara cerrarla, pulsa Ctrl+C o cierra esta ventana.", flush=True)
+                if browser:
+                    # En otro hilo: si el navegador tarda en abrir, el servidor debe seguir respondiendo.
+                    threading.Thread(target=open_url, args=(url,), daemon=True).start()
+
+    server = Server(uvicorn.Config(
+        create_app(paths, port=port), host=HOST, port=port, log_level="warning", access_log=False,
+        server_header=False, proxy_headers=False))
+    try:
+        server.run()
+    except KeyboardInterrupt:
+        pass
+    return 0 if server.started else 1

@@ -9,6 +9,7 @@ import sys
 from collections import Counter
 from datetime import datetime, timezone
 from logging.handlers import RotatingFileHandler
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from plp.api.service import Service
@@ -223,11 +224,22 @@ def cmd_history(paths: Paths, args: argparse.Namespace) -> int:
 
 
 def cmd_serve(paths: Paths, args: argparse.Namespace) -> int:
-    from plp.api.server import HOST, serve
+    from plp.api.server import serve
 
     _file_log(paths)
-    print(f"Abre http://{HOST}:{args.port}. Para cerrar, pulsa Ctrl+C.", flush=True)
-    serve(paths, args.port)
+    return serve(paths, args.port, browser=args.open)
+
+
+def cmd_backup(paths: Paths, args: argparse.Namespace) -> int:
+    from plp.live.backup import BackupError, create_backup
+
+    try:
+        b = create_backup(paths, args.folder, _now())
+    except (BackupError, CorruptRaw) as e:
+        print(f"Copia: FALLÓ. {e}", file=sys.stderr)
+        return 1
+    print(f"Copia comprobada: {b.folder}\n  {b.files} archivos y {b.records} registros del historial.\n"
+          "  No la publiques: incluye datos que no se pueden redistribuir.")
     return 0
 
 
@@ -313,7 +325,11 @@ def build_parser() -> argparse.ArgumentParser:
     history.set_defaults(run=cmd_history, writes=False)
     server = commands.add_parser("serve", help="abre la web, solo en esta PC")
     server.add_argument("--port", type=int, default=7171)
+    server.add_argument("--open", action="store_true", help="también abre el navegador")
     server.set_defaults(run=cmd_serve, writes=False)
+    copy = commands.add_parser("backup", help="crea y comprueba una copia de seguridad de data/live")
+    copy.add_argument("folder", type=Path, help="carpeta fuera del proyecto; se crea si no existe")
+    copy.set_defaults(run=cmd_backup, writes=True)
     return parser
 
 

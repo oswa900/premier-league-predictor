@@ -54,6 +54,7 @@ En log loss, menos es mejor:
 - **Historial:** aciertos, fallos, pronósticos perdidos o retirados, y capturas de cuotas. Detecta cambios en los
   registros.
 - **Web local:** calendario, tabla, equipos, simulador, rendimiento y estado de los datos. Solo funciona en tu PC.
+- **Copia de seguridad:** un comando copia el historial y el registro de créditos, y comprueba la copia.
 - **Actualización:** con un botón, un comando o una tarea opcional de Windows. Cada captura de cuotas con costo se
   intenta **una sola vez**, y las perdidas nunca se completan después.
 
@@ -95,7 +96,11 @@ Set-ExecutionPolicy -Scope Process Bypass   # Solo afecta a esta ventana
 ```
 
 Continúa solo si el comando anterior termina sin errores. Después de `serve`, abre <http://127.0.0.1:7171>. Para cerrar
-la web, pulsa `Ctrl+C` en PowerShell.
+la web, pulsa `Ctrl+C` en PowerShell. **La próxima vez, haz doble clic en `Vispera.cmd`**: inicia la web y abre el
+navegador.
+
+Para respaldar el historial y el registro de créditos, usa `.\run.ps1 backup <carpeta>`. La carpeta debe estar fuera del
+proyecto y de cualquier repositorio de Git.
 
 > **`update` puede gastar créditos:** si hay una captura de cuotas pendiente en ese horario, la intenta. Cuesta unos 3
 > créditos. Las cuotas necesitan la clave de
@@ -111,7 +116,7 @@ comunes.
 ## Pruebas
 
 ```powershell
-.\.venv\Scripts\python -m pytest              # 485 pruebas, sin internet
+.\.venv\Scripts\python -m pytest              # 507 pruebas, sin internet
 .\.venv\Scripts\python -m pytest -m browser   # 31 pruebas con Microsoft Edge; primero compila la web
 ```
 
@@ -142,5 +147,5 @@ otra, cambia `NAME` y `EMAIL` en `scripts/check_repo.py`.
 
 Cada fuente tiene sus propias condiciones; consulta la [guía de datos](docs/datos.md#licencias).
 
-El código todavía no tiene una licencia de software: se puede consultar, pero no hay un permiso general para
-reutilizarlo. Este es un proyecto independiente, sin relación con la Premier League ni con los clubes.
+El código usa la [licencia MIT](LICENSE). **No cubre los datos de las fuentes ni la tipografía**, que tienen sus propias
+condiciones. Este es un proyecto independiente, sin relación con la Premier League ni con los clubes.

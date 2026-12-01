@@ -54,7 +54,8 @@ premier-league-predictor/
 │   └── cli.py       Comandos
 ├── web/             Web con TypeScript y Preact
 ├── tests/           Pruebas con datos inventados
-└── run.ps1          Comandos y tarea de Windows
+├── run.ps1          Comandos y tarea de Windows
+└── Vispera.cmd      Abre la web con doble clic
 ```
 
 Git ignora `data/`, `models/`, `logs/`, `web/dist/` y `reports/private/`.
@@ -73,6 +74,7 @@ Git ignora `data/`, `models/`, `logs/`, `web/dist/` y `reports/private/`.
 | `live/captures.py` | Decide cada captura y registra las fallidas y perdidas |
 | `live/forecast.py` | Aplica D−2, guarda los pronósticos a tiempo y cierra los resultados |
 | `live/ledger.py` | Detecta cambios en el historial |
+| `live/backup.py` | Copia `data/live` en una carpeta nueva y comprueba la copia |
 | `live/tick.py` | Ejecuta cada paso por separado y guarda su estado |
 
 Los originales, los informes y las configuraciones son archivos. SQLite guarda los partidos procesados y los créditos. El
@@ -228,6 +230,7 @@ servidor y el navegador reales.
 | `test_validation.py`, `test_final.py` | Validación anidada, selección, reproducibilidad y prueba única |
 | `test_odds.py`, `test_markets.py`, `test_credits.py` | Cuotas, márgenes, líneas de cuartos, devoluciones y créditos |
 | `test_production.py`, `test_live.py` | Modelo en vivo, activación, capturas, cortes, recuperación y fin de semana simulado |
+| `test_tools.py` | Copias de seguridad, restauración y apertura de la web |
 | `test_flow.py` | Historial, servicio, API y seguridad |
 | `test_browser.py` | Todas las páginas en Edge, filtros, simulador, **Actualizar**, errores, teclado, contraste, cuatro tamaños y ambos temas |
 

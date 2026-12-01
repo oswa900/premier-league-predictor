@@ -117,7 +117,7 @@ def test_private_paths_are_rejected(name):
 
 @pytest.mark.parametrize("name", [
     "src/plp/data/store.py", "src/plp/models/elo.py", "config/teams.csv", "config/local.properties.example",
-    ".githooks/pre-commit", "requirements.lock", "docs/img/portada.png",
+    ".githooks/pre-commit", "requirements.lock", "docs/img/portada.png", "LICENSE", "Vispera.cmd",
 ])
 def test_public_paths_are_allowed(name):
     assert check_repo.check_path(name) is None

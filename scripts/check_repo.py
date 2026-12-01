@@ -20,7 +20,8 @@ NAME = "oswa900"
 EMAIL = "184870813+oswa900@users.noreply.github.com"
 
 ALLOWED = (
-    ".gitignore", ".gitattributes", ".githooks/*", "pyproject.toml", "run.ps1", "README.md", "PROGRESO.md",
+    ".gitignore", ".gitattributes", ".githooks/*", "pyproject.toml", "run.ps1", "Vispera.cmd", "LICENSE",
+    "README.md", "PROGRESO.md",
     "requirements*.in", "requirements*.lock", "config/*.csv", "config/*.json",
     "config/local.properties.example", "docs/*.md", "docs/img/*.png", "reports/*.json", "reports/*.md",
     "scripts/*.py", "src/plp/*.py", "tests/*.py", "tests/fixtures/*",

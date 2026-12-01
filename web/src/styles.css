@@ -94,6 +94,9 @@ aside h2, .block h2 { margin-bottom: 4px; font-size: 20px; font-weight: 740; fon
 .market { padding-block: 13px; border-bottom: 1px solid var(--line); }
 .market div { display: flex; justify-content: space-between; gap: 12px; font-weight: 640; }
 .market div span { font-weight: 450; color: var(--muted); }
+.guide { margin-top: 10px; font-size: 14px; }
+.guide dt { font-weight: 640; }
+.guide dd { margin-bottom: 12px; color: var(--muted); }
 
 /* Partido */
 .versus { background: var(--brand); color: var(--on-brand); }

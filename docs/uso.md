@@ -7,6 +7,7 @@
 - [Actualización automática](#actualización-automática)
 - [Comandos](#comandos)
 - [Modelo en vivo](#modelo-en-vivo)
+- [Copias de seguridad](#copias-de-seguridad)
 - [Solución de problemas](#solución-de-problemas)
 
 > **Solo para mayores de 18 años.** Víspera no recomienda apuestas ni cuánto apostar, no crea combinadas y no apuesta
@@ -58,6 +59,10 @@ Set-ExecutionPolicy -Scope Process Bypass   # Solo afecta a esta ventana
 Continúa solo si el comando anterior termina sin errores. Después abre <http://127.0.0.1:7171>. Para cerrar la web, pulsa
 `Ctrl+C` en PowerShell.
 
+**La próxima vez, haz doble clic en `Vispera.cmd`.** Inicia la web y abre el navegador. Si Víspera ya está abierta, solo
+abre el navegador. Deja esa ventana abierta mientras usas la web. Para cerrar Víspera, cierra la ventana; la tarea
+automática sigue funcionando. Puedes crear un acceso directo, pero no muevas `Vispera.cmd` fuera del proyecto.
+
 Las fuentes pueden haber cambiado desde la prueba. En ese caso, `build` puede crear otra versión de los datos. La web
 puede usarla, pero `validate` se detiene si no es la versión del protocolo. Los resultados de la prueba publicados no
 cambian.
@@ -66,7 +71,7 @@ cambian.
 
 | Sección | Contenido |
 |---|---|
-| **Partidos** | Próximo cierre y partidos de los próximos 14 días |
+| **Partidos** | Próximo cierre, partidos de los próximos 14 días y explicación de los términos |
 | **Partido** | Probabilidades, incertidumbre, marcadores, mercados, cuotas guardadas, datos que influyen y últimos partidos |
 | **Calendario** | Toda la temporada, con filtros por mes y equipo |
 | **Pronósticos** | Las listas "Más probables" y "Valor simulado", con filtros. **Ninguna es una recomendación** |
@@ -168,7 +173,8 @@ solo funcionan desde PowerShell.
 
 | Comando | Qué hace |
 |---|---|
-| `serve` | Inicia la web. Usa `--port` para cambiar el puerto |
+| `serve` | Inicia la web. Usa `--open` para abrir también el navegador y `--port` para cambiar el puerto |
+| `backup <carpeta>` | Crea y comprueba una [copia de seguridad](#copias-de-seguridad) |
 | `today` | Muestra los próximos partidos. Con `--json`, devuelve los mismos datos que usa la portada |
 | `history` | Comprueba el historial y muestra los pronósticos y el total de capturas |
 | `update` | Actualiza los datos, el modelo, los pronósticos y el historial. También hace las capturas que correspondan a esa hora. Con `--auto`, solo hace lo que corresponde |
@@ -201,6 +207,38 @@ Si falla algo, sigue activa la versión anterior. Los pronósticos hechos con un
 `rollback` mantiene la versión anterior hasta que uses `rollback --release`. Los pronósticos guardados no cambian, pero
 los nuevos indican que se usó una versión anterior.
 
+## Copias de seguridad
+
+`data/live` guarda el historial y el registro de créditos, y **no se puede descargar otra vez**. Para respaldarla, elige
+una carpeta fuera del proyecto. Si puedes, usa otro disco:
+
+```powershell
+.\run.ps1 backup "D:\Copias de Víspera"
+```
+
+- Cada copia usa una carpeta nueva, con la fecha y hora en UTC. **Nunca reemplaza otra copia.**
+- Antes de copiar, comprueba el historial y las respuestas originales guardadas. Después, comprueba cada archivo, el
+  registro de créditos y el historial copiado. Si algo falla, elimina la carpeta incompleta.
+- No permite guardar copias dentro del proyecto ni de un repositorio de Git. **No las publiques**: incluyen datos que no
+  se pueden redistribuir.
+- Solo incluye `data/live`. No incluye claves, modelos ni las demás carpetas de datos. Puedes volver a descargar los
+  datos y crear los modelos, pero las fuentes pueden haber cambiado y el resultado podría ser distinto.
+- No es automática. Haz copias con frecuencia.
+
+**Para restaurar una copia:**
+
+1. Ejecuta `.\run.ps1 uninstall-task`. Cierra Víspera y espera a que termine cualquier actualización.
+2. Cambia el nombre de `data/live`. **No la borres.**
+3. Copia la carpeta del respaldo en `data` y cámbiale el nombre a `live`.
+4. Ejecuta `.\run.ps1 history` para comprobar el historial.
+5. Abre la página **Datos** y comprueba los créditos. Luego ejecuta `.\run.ps1 install-task`.
+
+> **Una copia antigua no incluye lo que pasó después.** Víspera olvidaría esos pronósticos, capturas y gastos. Si el
+> horario de una captura sigue abierto, podría volver a pagarla. El límite de 200 tampoco incluiría los gastos que falten,
+> aunque el de 440 de la cuenta sí se comprueba antes de cada gasto. **Después de restaurar, espera a que termine cualquier
+> horario de captura abierto antes de instalar la tarea, usar `update` o pulsar Actualizar.** Si faltan gastos de este mes,
+> espera al mes siguiente (en UTC).
+
 ## Solución de problemas
 
 | Problema | Qué hacer |
@@ -212,20 +250,20 @@ los nuevos indican que se usó una versión anterior.
 | "Todavía no hay datos válidos" | Ejecuta `download` y después `build` |
 | "Falta actualizar la temporada actual" o "Todavía no hay un modelo activo" | Ejecuta `update` y revisa la página **Datos** |
 | "Hay otra actualización en curso" | Espera a que termine e inténtalo otra vez |
-| El puerto 7171 está ocupado | Cierra la otra ventana o usa `.\run.ps1 serve --port 8080` |
+| La web no carga (`ERR_CONNECTION_REFUSED`) | Haz doble clic en `Vispera.cmd` y deja esa ventana abierta |
+| PowerShell no reconoce `.\run.ps1` | Entra primero en la carpeta del proyecto con `cd "ruta\de\premier-league-predictor"` |
+| Otro programa usa el puerto 7171 | Ciérralo o usa `.\run.ps1 serve --port 8080` |
 | El control de datos falla | Revisa los errores de `build`. Se conserva la versión anterior; no cambies los umbrales |
 | Aparece un equipo sin relacionar | Comprueba su identidad en la fuente y agrega el nombre **exacto** a `config/team_aliases.csv` |
 | La actualización del modelo se rechaza porque cambió una probabilidad | Revisa los datos nuevos. No cambies el control solo para activarlo |
 | "El modelo cambió después de guardarse" | Restaura una copia del archivo, si tienes una. Si no, conserva `models/current.json` en otra carpeta, quítalo de `models` y ejecuta `update`. Se creará un modelo nuevo, pero ya no habrá una versión anterior registrada |
-| El historial no es válido | No lo edites. Conserva una copia y restaura un respaldo de **toda** la carpeta `data/live/history`, si tienes uno |
+| El historial no es válido | No lo edites. Conserva una copia y [restaura una copia](#copias-de-seguridad) completa de `data/live`, si tienes una |
 | Se bloqueó el gasto de créditos | Lee el motivo en **Datos**. No borres `data/live/credits.sqlite`: perderías el registro del gasto |
 | Windows bloquea un archivo del programa | No desactives Smart App Control. Revisa qué archivo se bloqueó y busca una alternativa compatible |
 | La web muestra una versión anterior | Reinicia `serve` y recarga con `Ctrl+F5` |
 
-`data/live` guarda el historial y el registro de créditos, y **no se puede descargar otra vez**. Haz copias de seguridad.
-Las copias también pueden incluir datos que no se pueden redistribuir, así que no las publiques.
-
 Si cancelas tu cuenta de football-data.org, debes retirar sus datos de la web. Antes, elimina la tarea, cierra Víspera y
 guarda tu clave en otro lugar si todavía la necesitas. Después, borra `data/operational`. **El historial de
 `data/live/history` también contiene fechas y resultados de esa fuente**, y no se puede borrar una parte sin romper la
-cadena. Para dejar de mostrar esos datos, tendrías que retirar el historial completo y no volver a abrirlo en Víspera.
+cadena. Para dejar de mostrar esos datos, tendrías que retirar el historial completo y no volver a abrirlo en Víspera. Las copias de seguridad también contienen
+esos datos.

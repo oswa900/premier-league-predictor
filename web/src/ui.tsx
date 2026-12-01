@@ -81,6 +81,29 @@ export function Bar({ home, away, values }: { home: string; away: string; values
   );
 }
 
+/** Explica los términos que podrían confundir. */
+export function Guide() {
+  return (
+    <dl class="guide">
+      <dt>Datos</dt>
+      <dd>Los pronósticos se calculan con resultados reales. Las cuotas solo sirven para comparar.</dd>
+      <dt>Piloto</dt>
+      <dd>Los pronósticos y las cuotas del piloto no cuentan como evidencia.</dd>
+      <dt>Sin evidencia</dt>
+      <dd>No significa que falten datos, sino que faltan pruebas para recomendar ese mercado.</dd>
+      <dt>Vista previa</dt>
+      <dd>
+        El pronóstico puede cambiar hasta el cierre. Si indica que faltan datos, abre el partido para ver cuáles. Es
+        normal en partidos lejanos.
+      </dd>
+      <dt>Guardado</dt>
+      <dd>Se guardó antes del cierre y ya no cambia.</dd>
+      <dt>No se guardó</dt>
+      <dd>El cierre pasó sin un pronóstico. No se calcula después.</dd>
+    </dl>
+  );
+}
+
 export function Legend() {
   return (
     <div class="legend">

@@ -300,8 +300,9 @@ export function MatchPage({ id }: { id: string }) {
             {m.prediction && (
               <p class="block w12 small">
                 Modelo {m.prediction.model}, versión {m.prediction.version}, con datos hasta
-                el {shortDay(m.prediction.cutoff)}. Es un piloto y no cuenta como evidencia. Todas las probabilidades
-                salen de la misma matriz de marcadores.
+                el {shortDay(m.prediction.cutoff)}. Se calcula con resultados de partidos ya jugados, sin usar las
+                cuotas. Es un piloto y no cuenta como evidencia. Todas las probabilidades salen de la misma matriz de
+                marcadores.
               </p>
             )}
           </div>

@@ -198,6 +198,17 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
   - **Documentos:** se comprobaron los enlaces internos, anclas, comandos y archivos mencionados. Las cifras de
     `docs/modelos.md` coinciden con los informes. Los enlaces externos no se volvieron a visitar.
 
+- **Mejoras finales (01/12/2026):** no cambian el modelo, el protocolo ni la prueba. Pasan **507 pruebas sin internet y
+  31 en Edge**.
+  - **`Vispera.cmd`:** abre la web con doble clic. `serve` reconoce si Víspera ya está abierta o si otro programa usa el
+    puerto. Al probarlo como con un doble clic, se encontró un error: el servidor no respondía hasta que terminaba la
+    acción de abrir el navegador. Se corrigió, y una prueba falla si se quita la corrección.
+  - **`backup`:** copia `data/live` y comprueba la copia. Las pruebas incluyen datos dañados, copias incorrectas, un disco
+    lleno, otra actualización en curso y la restauración de una copia.
+  - **Textos:** la web aclara que los pronósticos usan resultados reales y explica "Piloto", "Sin evidencia" y los
+    estados.
+  - **Licencia MIT:** solo cubre el código. Los datos de las fuentes y la tipografía tienen sus propias condiciones.
+
 ## Comandos
 
 La [instalación](README.md#inicio-rápido) está en el README, y todos los comandos, en la [guía de
@@ -220,7 +231,7 @@ uso](docs/uso.md#comandos). Para revisar el próximo commit y todo el historial:
 
 ## Siguiente paso
 
-1. Revisar la página **Datos** y `history` después de la primera captura.
+1. Revisar la página **Datos** y `history` después de la primera captura, y hacer una copia con `backup`.
 2. Dejar funcionando el piloto y revisar las capturas perdidas, la cobertura y los créditos. **No usar sus resultados para
    elegir modelos, pesos o umbrales.**
 3. Si se retoma la comparación con el mercado, primero hay que publicar un **protocolo nuevo**, con la mezcla, la casa,
