@@ -259,6 +259,7 @@ def evaluate(
         "families": family_report,
         "selection": {"steps": steps, "family": winner, **final(winner)},
         "elo_reference": final("elo") if "elo" in allowed else None,
+        "frequency_reference": final("frequency"),
         "feature_groups": groups,
         "goals": goals,
     }

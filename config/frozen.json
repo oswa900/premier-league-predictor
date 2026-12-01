@@ -1,0 +1,65 @@
+{
+  "code_sha256": "2c82b7ea863f02f5fec9be62550131a37dca4cdd7ab4e7136d96910e387faa2b",
+  "data": {
+    "sha256": {
+      "dev": "4d1cc0c68c4e7541ea1b87763b200d959450a521f30c9652b24abd826f365b94",
+      "raw": "bdb01a77c8d77945fc986b097754ae8356fc4de27027e6ac557a8a55d20a084f",
+      "sealed": "120d06b46f98b84717f969820af6c096188ca79f41183cd9f07f292def666a59"
+    },
+    "version": "adf2d3041010c810"
+  },
+  "models": {
+    "elo": {
+      "configuration": {
+        "family": "elo",
+        "id": "elo-k20",
+        "k": 20
+      },
+      "temperatures": {
+        "outcome": 0.9565211605070095,
+        "over_2.5": 0.8551180330661938
+      }
+    },
+    "frequency": {
+      "configuration": {
+        "family": "frequency",
+        "id": "frequency"
+      },
+      "temperatures": {
+        "outcome": 0.9614432191699499,
+        "over_2.5": 0.8551180330661938
+      }
+    },
+    "selected": {
+      "configuration": {
+        "family": "poisson",
+        "half_life": 365,
+        "id": "poisson-h365",
+        "team_sd": 0.3
+      },
+      "temperatures": {
+        "outcome": 0.8642198981543372,
+        "over_2.5": 0.8551180330671027
+      }
+    }
+  },
+  "protocol": {
+    "sha256": "c9df1cdc78700705f62fc81e6781ec8eecf9f8614b139136b00d985cbd355c6f",
+    "version": 2
+  },
+  "protocol_files": {
+    "config/protocol.json": "c9df1cdc78700705f62fc81e6781ec8eecf9f8614b139136b00d985cbd355c6f",
+    "docs/protocolo.md": "f8c1ef6df6d1bd0db4989fd85f9441562793355b64f6493830507f29ba4c0da0"
+  },
+  "test": {
+    "alpha": 0.05,
+    "last_match_day": "2026-09-20",
+    "reference_family": "elo",
+    "seasons": [
+      2024,
+      2025,
+      2026
+    ]
+  },
+  "validation_sha256": "914b5f7d4df50362eba23c19c33004e69560228f8a32ce9718f0bde85820ad46"
+}

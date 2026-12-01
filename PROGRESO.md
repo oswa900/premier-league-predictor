@@ -9,8 +9,8 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 | 0. Base | **Terminada** (30/11/2026) |
 | 1. Datos | **Terminada** (30/11/2026) |
 | 2. Flujo completo | **Terminada** (30/11/2026). Se aprobaron el nombre "Víspera" y el diseño |
-| 3. Protocolo y modelos | En curso: **protocolo fijado antes de entrenar** |
-| 4. Prueba de resultados (una sola vez) | Pendiente. **No se ha usado** |
+| 3. Protocolo y modelos | **Terminada** (30/11/2026). Falta documentar los resultados en `docs/modelos.md` |
+| 4. Prueba de resultados (una sola vez) | En curso: configuración fijada en `config/frozen.json`. **Todavía no se ha usado** |
 | 5. Mercado en vivo | Pendiente |
 | 6. Automatización | Pendiente: pedir permiso antes de crear la tarea de Windows |
 | 7. Web completa | Pendiente |
@@ -127,6 +127,11 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
     hace más extremas las probabilidades. En Liga MX también fue menor que 1 y el rendimiento empeoró en la prueba, así
     que es un riesgo. La regla no se cambió.
 
+- **Fase 4, antes de la prueba:** se agregó el código de la prueba y se repitió la validación. Los resultados fueron
+  idénticos; solo se agregó la referencia de frecuencia, por lo que su huella ahora es `914b5f7d4df50362`. El ensayo
+  funcionó con 760 partidos de desarrollo y no abrió los datos reservados. `config/frozen.json` guarda los modelos
+  `poisson-h365`, `elo-k20` y `frequency`, sus temperaturas y todas las huellas.
+
 ## Comandos
 
 La [instalación y los comandos](README.md#instalación) están en el README. Para revisar el próximo commit y todo el
@@ -138,6 +143,5 @@ historial:
 
 ## Siguiente paso
 
-1. Documentar los resultados de la validación en `docs/modelos.md`.
-2. Fase 4: programar y probar la prueba única, ensayarla con datos de desarrollo, fijar las huellas en un commit y
-   ejecutarla **una sola vez**. Todavía no se ha usado.
+Ejecutar la prueba **una sola vez** con `.un.ps1 test --confirm UNA-SOLA-VEZ`. Después, publicar el resultado sin
+ajustar nada. Si falla, no se repite: hay que revisar cómo afecta al alcance.

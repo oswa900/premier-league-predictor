@@ -16,6 +16,7 @@ from plp.data.reconcile import build
 from plp.data.teams import TeamError, Teams
 from plp.data.managers import ManagerError
 from plp.evaluation.protocol import ProtocolError, load as load_protocol
+from plp.fsio import write_json
 from plp.live.credits import CreditLedger, CreditsBlocked
 from plp.live.forecast import ForecastError, update_history
 from plp.live.ledger import LedgerError
@@ -99,6 +100,41 @@ def cmd_validate(paths: Paths, args: argparse.Namespace) -> int:
         print(f"  {s['challenger']} frente a {s['incumbent']}: {s['difference']:+.4f}, mejor en "
               f"{s['seasons_better']} de 5 temporadas. {'La reemplaza' if s['accepted'] else 'No la reemplaza'}")
     print(f"Elegida: {selection['configuration']['id']}. Huella de los resultados: {report['results_sha256'][:16]}")
+    return 0
+
+
+def cmd_freeze(paths: Paths, args: argparse.Namespace) -> int:
+    from plp.evaluation.final_test import FROZEN, USAGE, build_frozen
+
+    if (paths.reports / USAGE).exists():
+        print("La prueba ya se usó: la configuración no se puede cambiar.", file=sys.stderr)
+        return 1
+    frozen = build_frozen(paths, load_protocol())
+    write_json(paths.home / FROZEN, frozen)
+    for name, m in frozen["models"].items():
+        print(f"  {name}: {m['configuration']['id']}, temperaturas {m['temperatures']}")
+    print("Configuración fijada. Haz un commit y súbelo antes de la prueba.")
+    return 0
+
+
+def cmd_test(paths: Paths, args: argparse.Namespace) -> int:
+    from plp.evaluation.final_test import rehearse, run_final_test
+
+    def log(text: str) -> None:
+        print(text, flush=True)
+
+    if args.rehearsal:
+        r = rehearse(paths, load_protocol(), workers=args.workers, log=log)
+        print(f"Ensayo correcto con {r['matches']['total']} partidos de desarrollo. No es una evaluación, y la "
+              "prueba no se ha usado.")
+        return 0
+    if args.confirm != "UNA-SOLA-VEZ":
+        print("La prueba solo se puede usar una vez. Para continuar: test --confirm UNA-SOLA-VEZ", file=sys.stderr)
+        return 1
+    report = run_final_test(paths, load_protocol(), workers=args.workers, log=log)
+    h = report["results"]["hypothesis"]
+    print(f"Prueba terminada. Hipótesis {'cumplida' if h['passed'] else 'NO cumplida'}. Límite superior: "
+          f"{h['upper_bound']:+.5f}. El resultado completo está en reports/test.json.")
     return 0
 
 
@@ -221,6 +257,13 @@ def build_parser() -> argparse.ArgumentParser:
     validate = commands.add_parser("validate", help="compara los modelos, solo con datos de desarrollo")
     validate.add_argument("--workers", type=int, help="cantidad de procesos; no cambia los resultados")
     validate.set_defaults(run=cmd_validate, writes=True)
+    freeze = commands.add_parser("freeze", help="fija la configuración elegida antes de la prueba")
+    freeze.set_defaults(run=cmd_freeze, writes=True)
+    test = commands.add_parser("test", help="ejecuta la prueba de resultados, una sola vez")
+    test.add_argument("--rehearsal", action="store_true", help="ensayo con datos de desarrollo; no usa la prueba")
+    test.add_argument("--confirm", help="confirmación para usar la prueba")
+    test.add_argument("--workers", type=int, help="cantidad de procesos; no cambia los resultados")
+    test.set_defaults(run=cmd_test, writes=True)
     forecast = commands.add_parser("forecast", help="guarda los pronósticos a tiempo y cierra los terminados")
     forecast.set_defaults(run=cmd_forecast, writes=True)
     today = commands.add_parser("today", help="muestra los próximos partidos")

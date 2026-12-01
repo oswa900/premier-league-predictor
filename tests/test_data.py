@@ -381,7 +381,8 @@ def test_no_data_gives_a_clear_error(paths):
 
 # Agregar un módulo a esta lista es una decisión deliberada que debe justificarse.
 # live/forecast.py actualiza la fuerza de los equipos en vivo, pero no calcula métricas.
-MAY_USE_SEALED = {"data/builds.py", "live/forecast.py"}
+# evaluation/final_test.py registra el uso de la prueba antes de leer los datos.
+MAY_USE_SEALED = {"data/builds.py", "live/forecast.py", "evaluation/final_test.py"}
 
 
 def test_only_approved_modules_can_use_the_sealed_data():
