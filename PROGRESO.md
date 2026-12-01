@@ -109,6 +109,24 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 - **Aviso pendiente:** la herramienta de pruebas de FastAPI recomienda cambiar `httpx` por `httpx2` en el futuro. No
   afecta a la aplicación.
 
+- **Fase 3, validación (30/11/2026):** se ejecutó con el código de `5580e4a`, publicado antes de usar datos reales. Se
+  evaluaron las 36 configuraciones con 1,900 partidos externos (2019-20 a 2023-24). Dos ejecuciones, con 10 y 3
+  procesos, dieron las mismas huellas: `260c6d61eef6b2d1` (resultados) y `8fdc4795f6f6d475` (pronósticos).
+  - **Modelo bayesiano:** pasó la simulación previa, con una correlación promedio de 0.950 y una cobertura del 93.5% en
+    los intervalos del 90%.
+  - **Elegido:** `poisson-h365`. Su familia tuvo un log loss externo de 0.9736; Elo, 0.9833; y la frecuencia, 1.0701.
+    Dixon-Coles, el modelo bayesiano, la regresión, boosting y el ensamble no superaron a Poisson.
+  - **La elección es muy frágil.** El límite superior frente a Elo fue de −0.00005 con la semilla del protocolo. Con
+    otras 50 semillas, solo quedó por debajo de cero en 18; con 200,000 remuestreos, fue de +0.00015 y Poisson no habría
+    reemplazado a Elo. Este análisis se hizo después de ver el resultado y **no cambió la elección**, porque el protocolo
+    fija la semilla y la cantidad de remuestreos.
+  - **La pandemia influye mucho.** La ventaja sobre Elo fue de 0.0096 en total, pero de 0.0034 sin esos partidos. Poisson
+    separa esa localía y Elo no. En 2022-23, Elo fue mejor.
+  - **Ningún grupo de variables demostró mejorar la base:** todos los intervalos del 95% incluyen cero.
+  - **Calibrar no ayudó al elegido:** el log loss de `poisson-h365` pasó de 0.9718 a 0.9722. Su temperatura final (0.864)
+    hace más extremas las probabilidades. En Liga MX también fue menor que 1 y el rendimiento empeoró en la prueba, así
+    que es un riesgo. La regla no se cambió.
+
 ## Comandos
 
 La [instalación y los comandos](README.md#instalación) están en el README. Para revisar el próximo commit y todo el
@@ -120,10 +138,6 @@ historial:
 
 ## Siguiente paso
 
-El código de la fase 3 está completo y pasan 302 pruebas sin internet, **solo con datos inventados**. Al publicar este
-código, todavía no se había ejecutado la simulación del modelo bayesiano ni la validación con datos reales, y la prueba
-final no se había usado.
-
-1. Ejecutar `.un.ps1 validate`. Solo lee datos de desarrollo y guarda `reports/validation.json`.
-2. Repetirlo con otra cantidad de procesos y comprobar que la huella de los resultados sea la misma.
-3. Publicar todos los resultados, aunque sean negativos, sin cambiar las reglas.
+1. Documentar los resultados de la validación en `docs/modelos.md`.
+2. Fase 4: programar y probar la prueba única, ensayarla con datos de desarrollo, fijar las huellas en un commit y
+   ejecutarla **una sola vez**. Todavía no se ha usado.
