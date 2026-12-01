@@ -11,7 +11,7 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 | 2. Flujo completo | **Terminada** (30/11/2026). Se aprobaron el nombre "Víspera" y el diseño |
 | 3. Protocolo y modelos | **Terminada** (30/11/2026) |
 | 4. Prueba de resultados (una sola vez) | **Terminada y usada** (30/11/2026). **La hipótesis no se cumplió.** No se puede repetir |
-| 5. Mercado en vivo | Siguiente |
+| 5. Mercado en vivo | **En pausa: falta decidir el alcance** |
 | 6. Automatización | Pendiente: pedir permiso antes de crear la tarea de Windows |
 | 7. Web completa | Pendiente |
 | 8. Entrega | Pendiente |
@@ -80,8 +80,9 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
   2025-26; 2022-23 respondió 403. Las consultas por club incluyen la Champions. **Falta medir el retraso.**
 - **The Odds API:** solo se hicieron consultas sin costo (`/sports` y `/events`). La liga es `soccer_epl`. La cuenta tenía
   6 créditos usados y 494 disponibles. Después se hizo **una prueba de 3 créditos**: los tres mercados están disponibles
-  en `eu`. La cuenta quedó con 9 usados y 491 disponibles. **Este proyecto ha gastado 3.** Solo 13 de los 20 partidos
-  cumplían el mínimo para evaluar el hándicap en líneas de media unidad.
+  en `eu`. La cuenta quedó con 9 usados y 491 disponibles. **Este proyecto ha gastado 3.** Solo **11** de los 20
+  partidos servían para evaluar el hándicap. Antes se publicó 13 por error: se contó cualquier línea de media unidad,
+  aunque el protocolo exige que sea la línea principal.
 - **Liga MX, antes de empezar** (para comprobar al final que no cambió):
   - Commit: `9f512ba4016f66bab3b1c1a2de172e47cd203076`, sin cambios pendientes.
   - Huella SHA-256 del XML de la tarea `LigaMX-Predictor-Update`:
@@ -153,13 +154,27 @@ historial:
 
 ## Siguiente paso
 
-Fase 5. Aunque ningún mercado puede llegar a "respaldado" con esta versión, la comparación de la mezcla con el mercado
-sigue siendo la forma de responder la pregunta principal. Los pronósticos serán informativos y se mostrará "Sin apuesta".
+**Falta decidir el alcance de la fase 5.** La prueba de resultados impide que cualquier mercado llegue a "respaldado" con
+esta versión. Esta versión puede compararse con el mercado para responder la pregunta principal, pero **no podrá
+recomendar apuestas**. Reunir A y B tomaría más de 5 temporadas, y unas 9 para el hándicap.
 
-1. Leer y comprobar las cuotas, crear la matriz de mercado y calcular la mezcla 90/10. `src/plp/markets/` ya tiene y
-   prueba los métodos para quitar el margen y la liquidación, con devoluciones y líneas de cuartos.
-2. Usar en vivo la configuración fijada en `config/frozen.json`, sin cambiarla.
-3. Definir las capturas piloto, la elección de la casa, N y el inicio del bloque A.
+Hasta ahora, la fase 5 tiene estas partes, incluidas en las 414 pruebas sin internet:
+
+- `markets/margin.py`: métodos de potencia, proporcional y de Shin.
+- `markets/settlement.py`: liquidación, devoluciones, líneas de cuartos, cuota justa y cuota mínima.
+- `markets/odds.py`: lectura y control de cuotas, y probabilidades del mercado según el protocolo.
+
+**Ambigüedad del protocolo en vivo:** pide ajustar a la vez 1X2 y hándicap, pero entre −0.5 y +0.5 el hándicap depende
+por completo del 1X2. En la captura guardada, las dos probabilidades difieren entre 0.0002 y 0.0120, así que ninguno de
+esos 13 partidos coincide exactamente. Antes del primer partido evaluable, hay que publicar un **complemento del
+protocolo en vivo**, con sus huellas, la tolerancia, la casa, N y la fecha de inicio. La tolerancia no se puede elegir
+con resultados. El complemento **no permite repetir la prueba ni cambia su resultado negativo**.
+
+Después de decidir el alcance:
+
+1. Preparar la matriz de mercado, la mezcla 90/10, la incertidumbre y el modelo fijado para el flujo en vivo.
+2. Publicar el complemento y terminar la fase 5.
+3. Continuar con la automatización (pedir permiso antes de crear la tarea), la web completa y la entrega.
 
 El código de `models`, `evaluation` y `data` forma parte de las huellas de la prueba. Si cambia, se debe repetir la
 validación y comprobar que los resultados sean iguales. **No se deben cambiar `reports/test.json`,

@@ -146,15 +146,23 @@ Los 20 próximos partidos tuvieron esta cobertura:
 | 1X2 | 5 casas | 20 |
 | Más/menos de 2.5 goles | 3 casas con esa línea | 19 |
 | Hándicap asiático, línea más común | 3 casas con la misma línea | 20 |
-| Hándicap asiático, líneas de media unidad | 3 casas con la misma línea | **13** |
+| Hándicap asiático, si la línea más común es de media unidad | 3 casas con esa línea | **11** |
 
 La cuota más antigua se había actualizado 1.9 minutos antes. No hubo precios incompletos ni márgenes imposibles. Se
 encontraron cuotas en contra (`h2h_lay`) de dos casas por partido; se deben excluir.
 
 **Es una sola captura, fuera de la hora de decisión**, y no demuestra la cobertura futura. Solo las líneas de hándicap
-de media unidad cuentan para evaluar ese mercado. Si se mantiene la proporción de 13 de 20, reunir sus 1,950 casos
-tomaría unas 8 temporadas. Además, la línea de 2.5 podría faltar con más frecuencia en algunos tipos de partidos, así
+de media unidad cuentan para evaluar ese mercado. Si se mantiene la proporción de 11 de 20, reunir sus 1,950 casos
+tomaría unas 9 temporadas. Además, la línea de 2.5 podría faltar con más frecuencia en algunos tipos de partidos, así
 que los resultados solo corresponderán a los partidos que la tengan.
+
+**Corrección:** antes se publicaron 13 partidos y unas 8 temporadas. Ese conteo incluía cualquier línea de media
+unidad con 3 casas, pero el protocolo solo permite usar la **línea principal**. El [protocolo](protocolo.md) aún
+menciona 13 de 20 como ejemplo. Su texto está bloqueado y no se cambió, porque ese dato no modifica ninguna regla.
+
+En 13 de los 20 partidos, la línea principal estaba entre −0.5 y +0.5. En esas líneas, el hándicap depende por
+completo del 1X2. La diferencia entre ambos mercados fue de 0.0002 a 0.0120 (0.0071 en promedio). Por eso, **no se
+puede exigir que coincidan exactamente**. Falta fijar una tolerancia antes del primer partido evaluable.
 
 El control de créditos aplica estas reglas:
 
