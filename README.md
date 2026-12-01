@@ -11,6 +11,27 @@ La pregunta principal es si podemos mejorar las probabilidades del mercado con i
 comparación con el mercado se hará con las cuotas que se capturen en vivo. Reunir evidencia suficiente puede llevar más
 de cinco años.
 
+## Resultado de la prueba
+
+La prueba se usó **una sola vez**, con 810 partidos de 2024-25 a septiembre de 2026. La configuración se publicó antes.
+En log loss, menos es mejor:
+
+| Modelo | Log loss | Acierto |
+|---|---:|---:|
+| Elo | **1.0209** | **50.5%** |
+| Poisson (elegido en la validación) | 1.0250 | 49.0% |
+| Frecuencia histórica | 1.0867 | 41.4% |
+
+- **Poisson no demostró ser mejor que Elo.** La diferencia fue de +0.0041, con un intervalo del 95% de −0.0060 a
+  +0.0144. El intervalo incluye el cero, así que tampoco se demostró que Elo sea mejor.
+- **Como la hipótesis no se cumplió, ningún mercado puede llegar a "respaldado" con esta versión.**
+- **Ambos superaron a la frecuencia histórica**, pero eso no demuestra que superen al mercado. No se pudieron comparar
+  con él.
+- **El log loss de Poisson empeoró**, de 0.9736 en la validación a 1.0250 en la prueba. Su elección fue muy frágil y la
+  calibración empeoró el resultado.
+
+[Modelos y resultados](docs/modelos.md) incluye las 36 configuraciones y los resultados negativos.
+
 ## Estado
 
 El proyecto está en desarrollo. Esto es lo que funciona:
@@ -19,13 +40,14 @@ El proyecto está en desarrollo. Esto es lo que funciona:
   coinciden en al menos dos fuentes.
 - **Pronósticos piloto:** probabilidades de local, empate y visitante con Elo y la frecuencia histórica. Los valores de
   Elo son fijos y **no se han ajustado ni evaluado**.
+- **Comparación de modelos:** 36 configuraciones evaluadas con validación temporal anidada y una prueba única. **La web
+  todavía usa el modelo piloto**, no estos modelos.
 - **Historial:** detecta cambios e incluye los pronósticos perdidos y retirados. Los pronósticos piloto no cuentan como
   evidencia.
 - **Web local:** partidos, análisis de cada partido, historial y estado de los datos. Solo se puede abrir desde tu PC.
 - **Créditos de The Odds API:** límites mensuales y una prueba de los mercados disponibles.
 
-Todavía no se comparan modelos. Tampoco hay pronósticos de goles o hándicap, comparación con el mercado ni actualización
-automática. [PROGRESO.md](PROGRESO.md) explica las decisiones, los resultados y el siguiente paso.
+Todavía no hay pronósticos de goles o hándicap en la web, comparación con el mercado ni actualización automática. [PROGRESO.md](PROGRESO.md) explica las decisiones, los resultados y el siguiente paso.
 
 ## Instalación
 
@@ -73,6 +95,9 @@ Ejecútalos con `.\run.ps1 <comando>`:
 | `download` | Descarga los datos históricos originales |
 | `build` | Cruza las fuentes y aplica los controles de calidad |
 | `season` | Actualiza el calendario y los resultados. Con `--offline`, no descarga datos |
+| `validate` | Compara los modelos, solo con datos de desarrollo |
+| `freeze` | Fija la configuración. No se puede usar después de la prueba |
+| `test --rehearsal` | Ensaya la prueba con datos de desarrollo. **La prueba real ya se usó y no se puede repetir** |
 | `forecast` | Guarda los pronósticos de la próxima hora, registra los perdidos y cierra los terminados |
 | `today` | Muestra los próximos partidos. Con `--json`, muestra los mismos datos que recibe la web |
 | `history` | Comprueba y muestra el historial |
@@ -96,6 +121,7 @@ otra, cambia `NAME` y `EMAIL` en `scripts/check_repo.py`.
 ## Documentación
 
 - [Datos](docs/datos.md): fuentes, permisos, controles, licencias y limitaciones.
+- [Modelos y resultados](docs/modelos.md): validación, prueba única, resultados negativos y limitaciones.
 - [Protocolo](docs/protocolo.md): reglas de evaluación, fijadas antes de entrenar.
 - [Progreso](PROGRESO.md): decisiones, comprobaciones y siguiente paso.
 

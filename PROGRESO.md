@@ -9,9 +9,9 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 | 0. Base | **Terminada** (30/11/2026) |
 | 1. Datos | **Terminada** (30/11/2026) |
 | 2. Flujo completo | **Terminada** (30/11/2026). Se aprobaron el nombre "Víspera" y el diseño |
-| 3. Protocolo y modelos | **Terminada** (30/11/2026). Falta documentar los resultados en `docs/modelos.md` |
-| 4. Prueba de resultados (una sola vez) | En curso: configuración fijada en `config/frozen.json`. **Todavía no se ha usado** |
-| 5. Mercado en vivo | Pendiente |
+| 3. Protocolo y modelos | **Terminada** (30/11/2026) |
+| 4. Prueba de resultados (una sola vez) | **Terminada y usada** (30/11/2026). **La hipótesis no se cumplió.** No se puede repetir |
+| 5. Mercado en vivo | Siguiente |
 | 6. Automatización | Pendiente: pedir permiso antes de crear la tarea de Windows |
 | 7. Web completa | Pendiente |
 | 8. Entrega | Pendiente |
@@ -132,6 +132,16 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
   funcionó con 760 partidos de desarrollo y no abrió los datos reservados. `config/frozen.json` guarda los modelos
   `poisson-h365`, `elo-k20` y `frequency`, sus temperaturas y todas las huellas.
 
+- **Fase 4, prueba única (30/11/2026, hora de México):** se ejecutó con el commit `d177c1a`, que ya estaba en GitHub, y
+  terminó sin errores. Incluyó 810 partidos. Huella del resultado: `70da8cdbed5b9399`.
+  - **La hipótesis no se cumplió:** el límite superior unilateral entre Poisson y Elo fue de +0.0128 y debía ser menor
+    que cero. **Ningún mercado puede llegar a "respaldado" con esta versión.**
+  - Log loss: Elo, 1.0209; Poisson, 1.0250; frecuencia, 1.0867. La diferencia entre Poisson y Elo fue de +0.0041
+    (intervalo del 95%: −0.0060 a +0.0144), así que no es concluyente. Ambos superaron a la frecuencia.
+  - La calibración empeoró los tres modelos. Poisson obtuvo 1.0199 sin calibrar y 1.0250 calibrado. **No se cambió nada
+    después de ver el resultado.**
+  - `docs/modelos.md` se crea con `scripts/make_model_docs.py`. Usa `--check` para comprobar sus cifras.
+
 ## Comandos
 
 La [instalación y los comandos](README.md#instalación) están en el README. Para revisar el próximo commit y todo el
@@ -143,5 +153,14 @@ historial:
 
 ## Siguiente paso
 
-Ejecutar la prueba **una sola vez** con `.un.ps1 test --confirm UNA-SOLA-VEZ`. Después, publicar el resultado sin
-ajustar nada. Si falla, no se repite: hay que revisar cómo afecta al alcance.
+Fase 5. Aunque ningún mercado puede llegar a "respaldado" con esta versión, la comparación de la mezcla con el mercado
+sigue siendo la forma de responder la pregunta principal. Los pronósticos serán informativos y se mostrará "Sin apuesta".
+
+1. Leer y comprobar las cuotas, crear la matriz de mercado y calcular la mezcla 90/10. `src/plp/markets/` ya tiene y
+   prueba los métodos para quitar el margen y la liquidación, con devoluciones y líneas de cuartos.
+2. Usar en vivo la configuración fijada en `config/frozen.json`, sin cambiarla.
+3. Definir las capturas piloto, la elección de la casa, N y el inicio del bloque A.
+
+El código de `models`, `evaluation` y `data` forma parte de las huellas de la prueba. Si cambia, se debe repetir la
+validación y comprobar que los resultados sean iguales. **No se deben cambiar `reports/test.json`,
+`reports/test_usage.json` ni `config/frozen.json`.**
