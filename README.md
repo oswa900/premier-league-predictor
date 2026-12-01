@@ -6,10 +6,22 @@ anterior al partido**. Después, ya no cambia.
 > **Solo para mayores de 18 años.** Las probabilidades no garantizan aciertos ni ganancias, y apostar puede hacerte
 > perder dinero. **Ningún mercado tiene evidencia suficiente, así que Víspera no recomienda apuestas.**
 
+![Partidos del día con la probabilidad de local, empate y visitante](docs/img/partidos.png)
+
+*Las imágenes usan datos inventados. No muestran pronósticos, cuotas ni resultados reales.*
+
+## Conclusión
+
 La pregunta principal es si podemos mejorar las probabilidades del mercado con información disponible antes de decidir.
-**Todavía no hay respuesta.** No se encontraron cuotas históricas gratuitas y permitidas para 2019-2024, así que la
-comparación con el mercado se hará con las cuotas que se capturen en vivo. Reunir evidencia suficiente puede llevar más
-de cinco años.
+**Todavía no lo sabemos:**
+
+- **No hay cuotas históricas** gratuitas y permitidas para 2019-2024. Por eso, el modelo no se pudo comparar con el
+  mercado, y no hay ROI ni CLV.
+- **El modelo no superó la prueba de resultados**, así que esta versión no puede recomendar apuestas.
+- **Las cuotas actuales son solo un piloto.** Ningún partido del piloto cuenta como evidencia.
+
+Comparar el modelo con el mercado necesita un protocolo nuevo, publicado antes de empezar, y partidos nuevos. Con el
+tamaño de muestra del [protocolo actual](docs/protocolo.md), tomaría más de cinco temporadas.
 
 ## Resultado de la prueba
 
@@ -25,31 +37,33 @@ En log loss, menos es mejor:
 - **Poisson no demostró ser mejor que Elo.** La diferencia fue de +0.0041, con un intervalo del 95% de −0.0060 a
   +0.0144. El intervalo incluye el cero, así que tampoco se demostró que Elo sea mejor.
 - **Como la hipótesis no se cumplió, ningún mercado puede llegar a "respaldado" con esta versión.**
-- **Ambos superaron a la frecuencia histórica**, pero eso no demuestra que superen al mercado. No se pudieron comparar
-  con él.
+- **Ambos superaron a la frecuencia histórica**, pero eso no demuestra que superen al mercado.
 - **El log loss de Poisson empeoró**, de 0.9736 en la validación a 1.0250 en la prueba. Su elección fue muy frágil y la
   calibración empeoró el resultado.
 
 [Modelos y resultados](docs/modelos.md) incluye las 36 configuraciones y los resultados negativos.
 
-## Estado
-
-El proyecto está en desarrollo. Esto es lo que funciona:
+## Qué incluye
 
 - **Datos:** 22,168 partidos de Premier y Championship que pasaron los controles. Todos los marcadores de Premier
   coinciden en al menos dos fuentes.
-- **Pronósticos piloto:** probabilidades de local, empate y visitante con Elo y la frecuencia histórica. Los valores de
-  Elo son fijos y **no se han ajustado ni evaluado**.
-- **Comparación de modelos:** 36 configuraciones evaluadas con validación temporal anidada y una prueba única. **La web
-  todavía usa el modelo piloto**, no estos modelos.
-- **Historial:** detecta cambios e incluye los pronósticos perdidos y retirados. Los pronósticos piloto no cuentan como
-  evidencia.
-- **Web local:** partidos, análisis de cada partido, historial y estado de los datos. Solo se puede abrir desde tu PC.
-- **Créditos de The Odds API:** límites mensuales y una prueba de los mercados disponibles.
+- **Pronósticos informativos:** 1X2, doble oportunidad, goles, ambos anotan, hándicap asiático y marcador exacto. Salen
+  del mismo modelo, fijado antes de la prueba.
+- **Cada opción:** probabilidad, incertidumbre, cuota justa y cuota mínima. También la cuota de Pinnacle y el valor
+  simulado, si hay datos. **La cuota mínima y el valor simulado no son recomendaciones.**
+- **Historial:** aciertos, fallos, pronósticos perdidos o retirados, y capturas de cuotas. Detecta cambios en los
+  registros.
+- **Web local:** calendario, tabla, equipos, simulador, rendimiento y estado de los datos. Solo funciona en tu PC.
+- **Actualización:** con un botón, un comando o una tarea opcional de Windows. Cada captura de cuotas con costo se
+  intenta **una sola vez**, y las perdidas nunca se completan después.
 
-Todavía no hay pronósticos de goles o hándicap en la web, comparación con el mercado ni actualización automática. [PROGRESO.md](PROGRESO.md) explica las decisiones, los resultados y el siguiente paso.
+No hay combinadas, montos recomendados ni apuestas automáticas.
 
-## Instalación
+| Partido | Celular, modo oscuro |
+|---|---|
+| ![Probabilidades, incertidumbre, mercado y marcadores de un partido](docs/img/partido.png) | ![El mismo partido en un celular](docs/img/celular.png) |
+
+## Inicio rápido
 
 Necesitas **Windows 10 u 11**, **Git**, **Python 3.11** y **Node 22**. Se probó con Python 3.11.8, Node 22.22.0 y
 Windows 11.
@@ -70,49 +84,39 @@ cd ..
 Crea una clave gratuita en [football-data.org](https://www.football-data.org/) y agrégala a `config/local.properties`.
 Git ignora ese archivo. **No es el mismo sitio que football-data.co.uk**, que este proyecto no usa.
 
-Los datos no están en el repositorio. Descárgalos y comprueba que pasen los controles:
+Los datos no están en el repositorio. Descárgalos, aplica los controles y abre la web:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass   # Solo afecta a esta ventana
 .\run.ps1 download                          # Unos 3 minutos: respeta las pausas de cada sitio
 .\run.ps1 build
-.\run.ps1 season
+.\run.ps1 update
 .\run.ps1 serve
 ```
 
-Continúa solo si el comando anterior termina sin errores. Después de `serve`, abre <http://127.0.0.1:7171>. Para
-cerrar la web, pulsa `Ctrl+C` en PowerShell.
+Continúa solo si el comando anterior termina sin errores. Después de `serve`, abre <http://127.0.0.1:7171>. Para cerrar
+la web, pulsa `Ctrl+C` en PowerShell.
 
-Si las fuentes cambiaron, tus datos pueden ser distintos a los publicados aquí. **Las solicitudes a Wikipedia incluyen el
-enlace a este repositorio.** Si usas tu propia copia, cambia `WIKIPEDIA_UA` en `src/plp/sources/http.py`.
+> **`update` puede gastar créditos:** si hay una captura de cuotas pendiente en ese horario, la intenta. Cuesta unos 3
+> créditos. Las cuotas necesitan la clave de
+> [Liga MX](https://github.com/oswa900/liga-mx-predictor). Sin ella, lo demás funciona y las capturas se guardan como
+> fallidas en el historial.
 
-## Comandos
+**Las solicitudes a Wikipedia incluyen el enlace a este repositorio.** Si usas tu propia copia, cambia `WIKIPEDIA_UA` en
+`src/plp/sources/http.py`.
 
-Ejecútalos con `.\run.ps1 <comando>`:
-
-| Comando | Qué hace |
-|---|---|
-| `download` | Descarga los datos históricos originales |
-| `build` | Cruza las fuentes y aplica los controles de calidad |
-| `season` | Actualiza el calendario y los resultados. Con `--offline`, no descarga datos |
-| `validate` | Compara los modelos, solo con datos de desarrollo |
-| `freeze` | Fija la configuración. No se puede usar después de la prueba |
-| `test --rehearsal` | Ensaya la prueba con datos de desarrollo. **La prueba real ya se usó y no se puede repetir** |
-| `forecast` | Guarda los pronósticos de la próxima hora, registra los perdidos y cierra los terminados |
-| `today` | Muestra los próximos partidos. Con `--json`, muestra los mismos datos que recibe la web |
-| `history` | Comprueba y muestra el historial |
-| `serve` | Inicia la web. Usa `--port` para cambiar el puerto |
-| `odds-check` | Comprueba los mercados disponibles. **Cuesta hasta 3 créditos** y necesita la clave de [Liga MX](https://github.com/oswa900/liga-mx-predictor), en `../liga-mx-predictor/config/local.properties`. Los demás comandos no la necesitan |
-
-Para guardar un pronóstico, ejecuta `season` y después `forecast` **durante la hora anterior al cierre**. Si no lo haces,
-el pronóstico quedará como perdido la próxima vez que uses `forecast`.
+La [guía de uso](docs/uso.md) explica las claves, la web, la tarea automática, todos los comandos y los problemas
+comunes.
 
 ## Pruebas
 
 ```powershell
-.\.venv\Scripts\python -m pytest              # 414 pruebas, sin internet
-.\.venv\Scripts\python -m pytest -m browser   # 19 pruebas con Microsoft Edge; primero compila la web
+.\.venv\Scripts\python -m pytest              # 484 pruebas, sin internet
+.\.venv\Scripts\python -m pytest -m browser   # 31 pruebas con Microsoft Edge; primero compila la web
 ```
+
+Las pruebas usan datos inventados. Incluyen fuga de datos, horarios, métricas, liquidación, créditos, cortes, historial y
+un día simulado con cuotas y resultados.
 
 Antes de hacer un commit, activa los controles con `git config core.hooksPath .githooks`. Revisan la identidad, los
 archivos, las claves y los datos personales. **La identidad permitida es la del autor de este repositorio.** Para usar
@@ -120,10 +124,12 @@ otra, cambia `NAME` y `EMAIL` en `scripts/check_repo.py`.
 
 ## Documentación
 
+- [Guía de uso](docs/uso.md): instalación, web, pronósticos, automatización, comandos y problemas comunes.
 - [Datos](docs/datos.md): fuentes, permisos, controles, licencias y limitaciones.
 - [Modelos y resultados](docs/modelos.md): validación, prueba única, resultados negativos y limitaciones.
 - [Protocolo](docs/protocolo.md): reglas de evaluación, fijadas antes de entrenar.
-- [Progreso](PROGRESO.md): decisiones, comprobaciones y siguiente paso.
+- [Arquitectura](docs/arquitectura.md): diseño, seguridad, API local y cómo hacer cambios.
+- [Progreso](PROGRESO.md): decisiones, comprobaciones, errores encontrados y siguiente paso.
 
 ## Fuentes y licencias
 

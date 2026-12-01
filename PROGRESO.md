@@ -11,10 +11,10 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 | 2. Flujo completo | **Terminada** (30/11/2026). Se aprobaron el nombre "Víspera" y el diseño |
 | 3. Protocolo y modelos | **Terminada** (30/11/2026) |
 | 4. Prueba de resultados (una sola vez) | **Terminada y usada** (30/11/2026). **La hipótesis no se cumplió.** No se puede repetir |
-| 5. Mercado en vivo | **En pausa: falta decidir el alcance** |
-| 6. Automatización | Pendiente: pedir permiso antes de crear la tarea de Windows |
-| 7. Web completa | Pendiente |
-| 8. Entrega | Pendiente |
+| 5. Mercado en vivo | **Terminada con alcance reducido** (30/11/2026): capturas piloto y Víspera informativa. Los bloques A y B no se iniciaron |
+| 6. Automatización | **Terminada** (30/11/2026). Se autorizó y se creó la tarea de Windows |
+| 7. Web completa | **Terminada** (30/11/2026) |
+| 8. Entrega | **En curso** |
 
 ## Decisiones aprobadas (30/11/2026)
 
@@ -24,13 +24,14 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 2. **Tampoco se usan** la API de FPL, vaastav, OddsPapi, odds-api.io, Footiqo, Betfair, StatsBomb, el clima de
    Open-Meteo ni las cuotas de football-charts.
 3. **football-data.org** es otro sitio. Sirve para el calendario y los resultados recientes. Sus datos se guardan aparte
-   en `data/operational/` para poder borrarlos. No se usan para entrenar ni en la prueba histórica. La web debe mostrar:
-   "Football data provided by the Football-Data.org API".
+   en `data/operational/` para poder borrarlos. El historial también contiene algunos. No se usan en el entrenamiento
+   histórico, la validación ni la prueba. Sus resultados confirmados sí actualizan el modelo en vivo. La web debe
+   mostrar: "Football data provided by the Football-Data.org API".
 4. **Hora de decisión:** 18:00 de Londres del día anterior al partido (D−1). Solo se usan resultados hasta D−2, tanto en
    las pruebas históricas como en vivo.
 5. **No hay cuotas históricas.** La prueba de 2024-27 compara el modelo con Elo y la frecuencia histórica, no con el
-   mercado. La comparación con el mercado se hace en vivo, con una mezcla fija de 90% mercado y 10% modelo, en dos
-   bloques separados: A (380 partidos) y B (al menos 1,570), por mercado.
+   mercado. El plan era hacer la comparación en vivo con una mezcla de 90% mercado y 10% modelo, en los bloques A (380
+   partidos) y B (al menos 1,570), por mercado. **No se inició**, según la decisión 10.
 6. **Ningún mercado empieza como "respaldado".** Mientras no cumpla los criterios, la web muestra "Sin apuesta".
 7. **Créditos de The Odds API:** máximo 200 al mes para este proyecto. Ninguna consulta puede llevar el total de la
    cuenta por encima de 440. Las consultas con costo no se reintentan.
@@ -38,6 +39,10 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 9. **Git:** commits de `oswa900`, sin coautores ni atribución. El 30/11/2026 se autorizó subir los cambios a
    <https://github.com/oswa900/premier-league-predictor>, que es **público**. El historial se revisa antes de cada
    subida, y no se reescribe el historial remoto sin permiso.
+10. **Alcance después de la prueba, opción A:** las cuotas se capturan solo como **piloto** y Víspera es informativa. Los
+    partidos del piloto **nunca** cuentan como evidencia. La mezcla 90/10 y los bloques A y B quedan para una versión
+    futura, con un protocolo nuevo y partidos nuevos. La prueba única no se repite y su resultado negativo no se oculta.
+11. **Tarea de Windows:** se autorizó `Vispera-PremierLeague-Update`. No cambia la de Liga MX.
 
 ## Cambios durante el desarrollo
 
@@ -56,9 +61,15 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 
 - **Web (30/11/2026):** Preact 11.2.0, compilado con Vite y TypeScript. La tipografía Archivo y su licencia están en el
   proyecto. `npm` no ejecuta scripts de instalación. La API local solo permite leer datos.
-- **Modelo piloto `pilot-elo-1`:** usa valores fijos que no se ajustaron: K = 20, localía = 65, empate = 0.68, e inicio de
+- **Modelo piloto `pilot-elo-1` (reemplazado en la fase 6 por `poisson-h365`):** usaba valores fijos que no se ajustaron: K = 20, localía = 65, empate = 0.68, e inicio de
   1500 en Premier y 1350 en Championship. Sus pronósticos se marcan como no evaluables y **nunca contarán como
   evidencia**. La Championship 2026-27 no se usa porque openfootball solo tiene 95 resultados.
+- **Modelo en vivo:** usa la configuración de `config/frozen.json`. Una prueba automática comprueba que sus pronósticos
+  coincidan con los del programa de la prueba. Entrenarlo con 200 remuestreos tarda unos 8.5 segundos. Antes, toda la
+  actualización tardaba 88, porque usar varios hilos hacía más lentos estos cálculos tan pequeños.
+- **`update` reemplaza al comando `forecast`**, que se eliminó.
+- **Redondeo en la web:** una misma probabilidad siempre muestra el mismo porcentaje. Antes, la gráfica de 1X2 lo ajustaba
+  para sumar 100, y una opción podía mostrar 23% en la gráfica y 24% en la tabla. Ahora, las tres pueden sumar 99 o 101.
 - **Cierres:** los pronósticos se guardan durante la hora anterior, y la hora se vuelve a consultar antes de guardar. Si
   se pierde un cierre, no se calcula después. Si cambia la fecha de un partido, el pronóstico se retira. Las decisiones
   anteriores al 01/12/2026 no cuentan como perdidas, porque el historial todavía no existía.
@@ -143,39 +154,57 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
     después de ver el resultado.**
   - `docs/modelos.md` se crea con `scripts/make_model_docs.py`. Usa `--check` para comprobar sus cifras.
 
+- **Fases 5 a 7 (30/11/2026, hora de México):** pasan **484 pruebas sin internet y 31 en Edge**.
+  - **Capturas:** el inicio se guarda antes de gastar, y solo se hace un intento. Las pruebas incluyen fallos, cortes, PC
+    apagada, cambios de horario y límites de créditos. Un corte en plena captura se registra y **no se repite el gasto**.
+  - **Modelo:** las pruebas incluyen archivos dañados, cambios de más de 10 puntos, vuelta a la versión anterior y fallos
+    al guardar. Un modelo dañado no se reemplaza automáticamente.
+  - **Actualización real y gratuita:** todos los pasos terminaron bien y no gastaron créditos. La tarea terminó con el
+    código 0, y la huella de la tarea de Liga MX no cambió.
+  - **Web con datos reales:** los 30 partidos coincidieron en la consola, la API y la web. Los partidos jugados de la
+    tabla suman 240, lo que corresponde a 120 resultados. Todas las páginas se abrieron sin errores y el servidor solo
+    escuchaba en `127.0.0.1`.
+  - **Día simulado en Edge:** incluye partidos, cuotas, valor simulado, cierre, capturas perdidas, resultados e
+    historial. Usa datos inventados en una carpeta temporal.
+  - **Errores encontrados y corregidos:** el filtro del calendario omitía los equipos que solo jugaban como visitantes;
+    dos textos sobresalían a 320 px; la siguiente captura podía mostrar una ya hecha; un modelo dañado impedía abrir la
+    página Datos; y había porcentajes distintos por el redondeo.
+
 ## Comandos
 
-La [instalación y los comandos](README.md#instalación) están en el README. Para revisar el próximo commit y todo el
-historial:
+La [instalación](README.md#inicio-rápido) está en el README, y todos los comandos, en la [guía de
+uso](docs/uso.md#comandos). Para revisar el próximo commit y todo el historial:
 
 ```powershell
 .\.venv\Scripts\python scripts\check_repo.py --history
 ```
 
+## Sin probar o pendiente
+
+- **Las primeras capturas y los primeros pronósticos reales.** La primera captura corresponde al 01/12/2026, de 17:00 a
+  17:55 de Londres (11:00 a 11:55 en el centro de México). Solo se probaron con datos inventados. **La PC debe estar
+  encendida y con la sesión iniciada.**
+- El cierre de un pronóstico con un resultado real y el retraso de los resultados de football-data.org.
+- Un cambio de horario real y el funcionamiento durante semanas. Los cambios de horario se probaron con fechas
+  simuladas.
+- La fecha de reinicio de los créditos de The Odds API.
+- **Si el modelo puede mejorar al mercado.** Con esta versión no se puede saber.
+
 ## Siguiente paso
 
-**Falta decidir el alcance de la fase 5.** La prueba de resultados impide que cualquier mercado llegue a "respaldado" con
-esta versión. Esta versión puede compararse con el mercado para responder la pregunta principal, pero **no podrá
-recomendar apuestas**. Reunir A y B tomaría más de 5 temporadas, y unas 9 para el hándicap.
+1. Revisar la página **Datos** y `history` después de la primera captura.
+2. Dejar funcionando el piloto y revisar las capturas perdidas, la cobertura y los créditos. **No usar sus resultados para
+   elegir modelos, pesos o umbrales.**
+3. Si se retoma la comparación con el mercado, primero hay que publicar un **protocolo nuevo**, con la mezcla, la casa,
+   el tamaño de la muestra, la fecha de inicio y la tolerancia entre 1X2 y hándicap. Solo contarán los partidos
+   posteriores. Con los tamaños actuales, los bloques A y B tomarían más de 5 temporadas, y unas 9 para el hándicap.
 
-Hasta ahora, la fase 5 tiene estas partes, incluidas en las 414 pruebas sin internet:
+**Tolerancia entre 1X2 y hándicap:** entre −0.5 y +0.5, el hándicap depende por completo del 1X2. En la captura de prueba,
+las dos probabilidades difieren entre 0.0002 y 0.0120 en 13 partidos, así que no se puede exigir que sean iguales. La
+tolerancia no se puede elegir con resultados.
 
-- `markets/margin.py`: métodos de potencia, proporcional y de Shin.
-- `markets/settlement.py`: liquidación, devoluciones, líneas de cuartos, cuota justa y cuota mínima.
-- `markets/odds.py`: lectura y control de cuotas, y probabilidades del mercado según el protocolo.
+El código de `models`, `evaluation` y `data`, entre otros archivos, forma parte de las huellas de la prueba. La
+[arquitectura](docs/arquitectura.md#cómo-hacer-cambios) tiene la lista y explica qué hacer si cambia. **No se deben
+cambiar `reports/test.json`, `reports/test_usage.json` ni `config/frozen.json`.**
 
-**Ambigüedad del protocolo en vivo:** pide ajustar a la vez 1X2 y hándicap, pero entre −0.5 y +0.5 el hándicap depende
-por completo del 1X2. En la captura guardada, las dos probabilidades difieren entre 0.0002 y 0.0120, así que ninguno de
-esos 13 partidos coincide exactamente. Antes del primer partido evaluable, hay que publicar un **complemento del
-protocolo en vivo**, con sus huellas, la tolerancia, la casa, N y la fecha de inicio. La tolerancia no se puede elegir
-con resultados. El complemento **no permite repetir la prueba ni cambia su resultado negativo**.
-
-Después de decidir el alcance:
-
-1. Preparar la matriz de mercado, la mezcla 90/10, la incertidumbre y el modelo fijado para el flujo en vivo.
-2. Publicar el complemento y terminar la fase 5.
-3. Continuar con la automatización (pedir permiso antes de crear la tarea), la web completa y la entrega.
-
-El código de `models`, `evaluation` y `data` forma parte de las huellas de la prueba. Si cambia, se debe repetir la
-validación y comprobar que los resultados sean iguales. **No se deben cambiar `reports/test.json`,
-`reports/test_usage.json` ni `config/frozen.json`.**
+La tarea de Windows usa los archivos de esta carpeta: elimínala antes de hacer cambios grandes.
