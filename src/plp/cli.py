@@ -14,6 +14,8 @@ from plp.data.builds import DataError, publish
 from plp.data.rawstore import CorruptRaw, RawStore
 from plp.data.reconcile import build
 from plp.data.teams import TeamError, Teams
+from plp.data.managers import ManagerError
+from plp.evaluation.protocol import ProtocolError, load as load_protocol
 from plp.live.credits import CreditLedger, CreditsBlocked
 from plp.live.forecast import ForecastError, update_history
 from plp.live.ledger import LedgerError
@@ -85,6 +87,19 @@ def cmd_season(paths: Paths, args: argparse.Namespace) -> int:
     for reason, n in Counter(p["reason"] for p in data["pending"]).items():
         print(f"  {reason}: {n}")
     return 1 if failed else 0
+
+
+def cmd_validate(paths: Paths, args: argparse.Namespace) -> int:
+    # Se importa aquí para que los demás comandos no carguen los modelos.
+    from plp.evaluation.validation import run_validation
+
+    report = run_validation(paths, load_protocol(), workers=args.workers, log=lambda s: print(s, flush=True))
+    selection = report["results"]["selection"]
+    for s in selection["steps"]:
+        print(f"  {s['challenger']} frente a {s['incumbent']}: {s['difference']:+.4f}, mejor en "
+              f"{s['seasons_better']} de 5 temporadas. {'La reemplaza' if s['accepted'] else 'No la reemplaza'}")
+    print(f"Elegida: {selection['configuration']['id']}. Huella de los resultados: {report['results_sha256'][:16]}")
+    return 0
 
 
 MEXICO = ZoneInfo("America/Mexico_City")
@@ -203,6 +218,9 @@ def build_parser() -> argparse.ArgumentParser:
     season = commands.add_parser("season", help="actualiza el calendario y los resultados de la temporada")
     season.add_argument("--offline", action="store_true", help="usa los últimos originales, sin descargar")
     season.set_defaults(run=cmd_season, writes=True)
+    validate = commands.add_parser("validate", help="compara los modelos, solo con datos de desarrollo")
+    validate.add_argument("--workers", type=int, help="cantidad de procesos; no cambia los resultados")
+    validate.set_defaults(run=cmd_validate, writes=True)
     forecast = commands.add_parser("forecast", help="guarda los pronósticos a tiempo y cierra los terminados")
     forecast.set_defaults(run=cmd_forecast, writes=True)
     today = commands.add_parser("today", help="muestra los próximos partidos")
@@ -230,6 +248,6 @@ def main(argv: list[str] | None = None) -> int:
     except Busy as e:
         print(e, file=sys.stderr)
         return 2
-    except (DataError, ForecastError, LedgerError) as e:
+    except (DataError, ForecastError, LedgerError, ManagerError, ProtocolError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1

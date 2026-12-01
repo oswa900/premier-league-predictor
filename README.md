@@ -85,7 +85,7 @@ el pronóstico quedará como perdido la próxima vez que uses `forecast`.
 ## Pruebas
 
 ```powershell
-.\.venv\Scripts\python -m pytest              # 274 pruebas, sin internet
+.\.venv\Scripts\python -m pytest              # 302 pruebas, sin internet
 .\.venv\Scripts\python -m pytest -m browser   # 19 pruebas con Microsoft Edge; primero compila la web
 ```
 
