@@ -1,5 +1,6 @@
-# Protocolo de evaluación, versión 1
+# Protocolo de evaluación, versión 2
 
+- [Cambios de la versión 2](#cambios-de-la-versión-2)
 - [Reglas generales](#reglas-generales)
 - [Datos y variables](#datos-y-variables)
 - [Modelos](#modelos)
@@ -10,6 +11,16 @@
 - [Prueba en vivo frente al mercado](#prueba-en-vivo-frente-al-mercado)
 - [Estados y simulación](#estados-y-simulación)
 - [Decisiones tomadas antes de entrenar](#decisiones-tomadas-antes-de-entrenar)
+
+## Cambios de la versión 2
+
+La versión 1 se publicó en el commit `fcbca8b`. **Se reemplazó antes de entrenar, simular o evaluar cualquier modelo.**
+
+1. **Se corrigió una posible fuga de datos.** Para decidir si un clasificador podía usar un indicador, la versión 1
+   revisaba toda la temporada que iba a predecir. Las variables de los últimos partidos dependen de resultados de esa
+   temporada, así que podían influir en pronósticos anteriores. Ahora solo se revisan los partidos de entrenamiento.
+2. **Se aclararon los valores de la simulación bayesiana.** La versión 1 no indicaba con qué nivel de goles ni con qué
+   localía se debía simular. Ahora son 0.3 y 0.25, en escala logarítmica. Los demás criterios no cambiaron.
 
 ## Reglas generales
 
@@ -60,7 +71,7 @@ Detalles:
 1. Cada indicador necesita al menos **200 partidos** con valor "sí" en el entrenamiento. Con menos, no se usa.
 2. Se calcula cada pronóstico con el indicador encendido y apagado, **sin mirar los resultados**. Si activarlo mueve una
    probabilidad 1X2 más de **5 puntos**, no puede usarse. En los clasificadores, se comprueba cada indicador en todos los
-   partidos de la temporada que se predice. Después se quitan todos los que no cumplen y el modelo se vuelve a entrenar;
+   partidos de **entrenamiento**, nunca en la temporada que se predice. Después se quitan todos los que no cumplen y el modelo se vuelve a entrenar;
    esta comprobación se repite hasta que todos cumplan. En los modelos de goles, se comprueba en cada partido de la
    pandemia y, si no cumple, ese pronóstico usa la localía general.
 
@@ -127,8 +138,9 @@ modelo se actualiza cada día con una aproximación de Laplace. El pronóstico i
 hasta el día del partido, con una cuadratura de Gauss-Hermite de 7 × 7.
 
 Antes de competir, el modelo bayesiano debe recuperar valores conocidos en **5 simulaciones** independientes, con 20
-equipos y 3 temporadas de ida y vuelta. Las simulaciones usan una desviación anual de 0.15, con los mismos valores
-previos. Se comparan los ataques y las defensas al final, después de restar la media de cada grupo. El promedio de las
+equipos y 3 temporadas de ida y vuelta. Los ataques y las defensas iniciales se generan con media 0 y desviación 0.35, y
+después cambian con una desviación anual de 0.15. Se usa una sola liga, sin pandemia, con un nivel de goles de 0.3 y una
+localía de 0.25. El modelo usa los mismos valores previos que con los datos reales. Se comparan los ataques y las defensas al final, después de restar la media de cada grupo. El promedio de las
 correlaciones debe ser de **0.8 o más**, y los intervalos del 90% deben contener entre el **80% y el 97%** de los valores.
 Además, todas las actualizaciones deben converger. Si no cumple, la familia no compite. **En ese caso, el ensamble tampoco
 compite**, porque no se puede cambiar a sus miembros.

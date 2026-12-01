@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "seed": 20261130,
   "data": {
     "build": "adf2d3041010c810",
@@ -41,7 +41,7 @@
     "initial_sd": 0.35,
     "quadrature_points": 7,
     "simulation": {
-      "teams": 20, "seasons": 3, "repetitions": 5, "min_correlation": 0.8, "coverage_90": [0.8, 0.97]
+      "teams": 20, "seasons": 3, "repetitions": 5, "yearly_sd": 0.15, "league": 0.3, "home": 0.25, "min_correlation": 0.8, "coverage_90": [0.8, 0.97]
     }
   },
   "features": {

@@ -65,9 +65,10 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 - **`live/forecast.py` lee los datos reservados para la prueba**, solo para actualizar la fuerza de los equipos. No
   calcula métricas con ellos.
 
-- **Protocolo 1 (30/11/2026):** [docs/protocolo.md](docs/protocolo.md) y `config/protocol.json`, con sus huellas en
-  `config/protocol.lock.json`. Incluye 36 configuraciones. Cuando se publicó, **no se había entrenado ni evaluado ningún
-  modelo**. Si cambia, el programa no lo acepta.
+- **Protocolo 2 (30/11/2026):** [docs/protocolo.md](docs/protocolo.md) y `config/protocol.json`, con sus huellas en
+  `config/protocol.lock.json`. Incluye 36 configuraciones. Si cambia, el programa no lo acepta. La versión 1 está en el
+  commit `fcbca8b`. Se reemplazó **antes de entrenar, simular o evaluar cualquier modelo**, porque una de sus reglas podía
+  usar información futura para decidir si se incluía un indicador. También se aclaró la simulación bayesiana.
 - **Variables:** los cambios de técnico pueden competir, porque al menos el 95% tiene equipo y fecha en cada una de las 24
   temporadas de desarrollo (249 nombramientos). Los viajes no compiten: Wikidata respondió 403 y no se intentó con otra
   identificación. El descanso con Champions tampoco, porque faltan las demás copas europeas y las inglesas.

@@ -11,6 +11,7 @@ from typing import Any
 from plp.fsio import sha256
 from plp.paths import PROJECT
 
+VERSION = 2
 FILES = ("config/protocol.json", "docs/protocolo.md")
 LOCK = "config/protocol.lock.json"
 
@@ -70,8 +71,10 @@ def load(root: Path = PROJECT) -> Protocol:
     if not path.exists():
         raise ProtocolError("El protocolo todavía no está fijado")
     current = fingerprints(root)
-    if json.loads(path.read_text(encoding="utf-8")) != {"version": 1, "sha256": current}:
+    if json.loads(path.read_text(encoding="utf-8")) != {"version": VERSION, "sha256": current}:
         raise ProtocolError("El protocolo cambió después de fijarse. Hace falta una versión nueva")
     raw = json.loads((root / FILES[0]).read_text(encoding="utf-8"))
+    if raw["version"] != VERSION:
+        raise ProtocolError("La versión del protocolo no es la esperada")
     validate(raw)
     return Protocol(raw, current[FILES[0]])
