@@ -14,7 +14,7 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 | 5. Mercado en vivo | **Terminada con alcance reducido** (30/11/2026): capturas piloto y Víspera informativa. Los bloques A y B no se iniciaron |
 | 6. Automatización | **Terminada** (30/11/2026). Se autorizó y se creó la tarea de Windows |
 | 7. Web completa | **Terminada** (30/11/2026) |
-| 8. Entrega | **En curso** |
+| 8. Entrega | **Terminada** (30/11/2026). El piloto sigue en marcha |
 
 ## Decisiones aprobadas (30/11/2026)
 
@@ -154,7 +154,7 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
     después de ver el resultado.**
   - `docs/modelos.md` se crea con `scripts/make_model_docs.py`. Usa `--check` para comprobar sus cifras.
 
-- **Fases 5 a 7 (30/11/2026, hora de México):** pasan **484 pruebas sin internet y 31 en Edge**.
+- **Fases 5 a 7 (30/11/2026, hora de México):** se agregaron las pruebas de estas partes.
   - **Capturas:** el inicio se guarda antes de gastar, y solo se hace un intento. Las pruebas incluyen fallos, cortes, PC
     apagada, cambios de horario y límites de créditos. Un corte en plena captura se registra y **no se repite el gasto**.
   - **Modelo:** las pruebas incluyen archivos dañados, cambios de más de 10 puntos, vuelta a la versión anterior y fallos
@@ -170,6 +170,34 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
     dos textos sobresalían a 320 px; la siguiente captura podía mostrar una ya hecha; un modelo dañado impedía abrir la
     página Datos; y había porcentajes distintos por el redondeo.
 
+- **Fase 8 (30/11/2026, hora de México):** pasan **485 pruebas sin internet y 31 en Edge**. La última comprueba que el
+  entrenamiento use un solo hilo, y falla si se quita ese límite.
+  - **Instalación limpia:** se probó con un clon de GitHub (`5ef4609`), sin claves, en una carpeta con espacio y acento.
+    Se instalaron las dependencias bloqueadas, se compiló la web y pasaron las 484 pruebas sin internet que había en ese
+    commit y las 31 de Edge. `npm` no encontró vulnerabilidades conocidas.
+  - **Límite de Windows:** en una carpeta con una ruta muy larga, la instalación falló por el límite de 260 caracteres. La
+    guía pide una ruta de 120 caracteres o menos.
+  - **Datos:** desde los mismos originales, el clon creó la misma versión: `adf2d3041010c810`.
+  - **Validación:** el clon la repitió con 6 procesos. El informe completo fue idéntico, salvo la fecha de creación. Las huellas
+    fueron las mismas: `914b5f7d4df50362` (resultados) y `8fdc4795f6f6d475` (pronósticos). **La prueba única no se
+    repitió.**
+  - **Modelo en vivo:** el primer modelo se creó cuando el entrenamiento todavía usaba varios hilos, y el código actual
+    no podía reproducir su versión. Los coeficientes diferían hasta 3 × 10⁻¹⁶. Antes de guardar cualquier pronóstico, se
+    creó otro con los controles normales (`0e2cfee2be820c3a`). Las probabilidades 1X2 cambiaron como máximo 2 × 10⁻¹⁶.
+    Otros dos entrenamientos dieron la misma versión, con sus 201 ajustes idénticos. **En otro procesador podrían cambiar
+    los últimos decimales y la versión.**
+  - **Datos reales, después de corregir el redondeo:** la consola y la API coincidieron. La web coincidió con la API en
+    los 30 partidos, y la gráfica de 1X2 con la tabla en los 29 que tenían pronóstico. El otro ya había pasado su cierre.
+  - **Suspensión real:** la PC se suspendió unos 11 minutos, sin capturas previstas en ese tiempo. La tarea volvió a ejecutarse 3
+    segundos después de reactivarse y terminó bien. No se cambió la configuración de energía.
+  - **Huellas:** el código, el protocolo, la configuración, la validación y la prueba no cambiaron. El historial era
+    válido y todavía estaba vacío.
+  - **Créditos:** en la última consulta, la cuenta tenía 9 usados. Este proyecto gastó 3 en noviembre y 0 en diciembre.
+  - **Liga MX:** no cambiaron su commit, su estado en Git, la huella de su tarea ni el tamaño y la fecha de los archivos
+    de `config`.
+  - **Documentos:** se comprobaron los enlaces internos, anclas, comandos y archivos mencionados. Las cifras de
+    `docs/modelos.md` coinciden con los informes. Los enlaces externos no se volvieron a visitar.
+
 ## Comandos
 
 La [instalación](README.md#inicio-rápido) está en el README, y todos los comandos, en la [guía de
@@ -183,7 +211,7 @@ uso](docs/uso.md#comandos). Para revisar el próximo commit y todo el historial:
 
 - **Las primeras capturas y los primeros pronósticos reales.** La primera captura corresponde al 01/12/2026, de 17:00 a
   17:55 de Londres (11:00 a 11:55 en el centro de México). Solo se probaron con datos inventados. **La PC debe estar
-  encendida y con la sesión iniciada.**
+  encendida, con la sesión iniciada y sin suspenderse.**
 - El cierre de un pronóstico con un resultado real y el retraso de los resultados de football-data.org.
 - Un cambio de horario real y el funcionamiento durante semanas. Los cambios de horario se probaron con fechas
   simuladas.

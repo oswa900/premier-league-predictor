@@ -66,7 +66,7 @@ No hay combinadas, montos recomendados ni apuestas automáticas.
 ## Inicio rápido
 
 Necesitas **Windows 10 u 11**, **Git**, **Python 3.11** y **Node 22**. Se probó con Python 3.11.8, Node 22.22.0 y
-Windows 11.
+Windows 11. Usa una carpeta con una ruta de **120 caracteres o menos**; puede incluir espacios y acentos.
 
 ```powershell
 git clone https://github.com/oswa900/premier-league-predictor.git
@@ -111,7 +111,7 @@ comunes.
 ## Pruebas
 
 ```powershell
-.\.venv\Scripts\python -m pytest              # 484 pruebas, sin internet
+.\.venv\Scripts\python -m pytest              # 485 pruebas, sin internet
 .\.venv\Scripts\python -m pytest -m browser   # 31 pruebas con Microsoft Edge; primero compila la web
 ```
 

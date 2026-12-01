@@ -16,6 +16,9 @@
 
 Necesitas Windows 10 u 11, Git, Python 3.11 y Node 22. Se probó en Windows 11 con Python 3.11.8 y Node 22.22.0.
 
+**Usa una carpeta con una ruta de 120 caracteres o menos.** Puede incluir espacios y acentos. Si es más larga, la
+instalación puede superar el límite de 260 caracteres de Windows.
+
 ```powershell
 git clone https://github.com/oswa900/premier-league-predictor.git
 cd premier-league-predictor
@@ -130,7 +133,8 @@ Puedes crear una tarea de Windows para tu usuario:
 ```
 
 La tarea `Vispera-PremierLeague-Update` revisa cada 5 minutos si hay algo que hacer. No abre ventanas ni usa permisos de
-administrador. **La PC debe estar encendida y con tu sesión iniciada.** La tarea no enciende ni despierta la PC, y no
+administrador. **La PC debe estar encendida, con tu sesión iniciada y sin suspenderse.** La tarea no enciende ni
+despierta la PC. Si la PC está suspendida durante todo el horario de una captura, esa captura se pierde. La tarea no
 cambia la de Liga MX. Si mueves el proyecto, vuelve a ejecutar `install-task`.
 
 | Acción | Cuándo |
@@ -189,6 +193,9 @@ configuración. Antes de activar una versión, el programa:
 3. La compara con la anterior. Si alguna probabilidad 1X2 de los próximos partidos cambia más de 10 puntos, no la activa.
 4. La guarda, la vuelve a cargar y comprueba que dé los mismos pronósticos.
 
+El entrenamiento usa un solo hilo. En la misma PC, los mismos datos dan siempre la misma versión. Otro procesador o
+sistema podría cambiar los últimos decimales y, con ellos, el identificador de la versión.
+
 Si falla algo, sigue activa la versión anterior. Los pronósticos hechos con una versión atrasada lo indican.
 
 `rollback` mantiene la versión anterior hasta que uses `rollback --release`. Los pronósticos guardados no cambian, pero
@@ -200,6 +207,7 @@ los nuevos indican que se usó una versión anterior.
 |---|---|
 | PowerShell no permite usar `run.ps1` | Ejecuta `Set-ExecutionPolicy -Scope Process Bypass` en esa ventana |
 | "Falta instalar el proyecto" | Completa la [instalación](#instalación) |
+| `pip` muestra "No such file or directory" y menciona "Windows Long Path" | Usa una carpeta con una ruta más corta y repite la instalación |
 | "Falta compilar la web" | Ejecuta `npm run build` en la carpeta `web` |
 | "Todavía no hay datos válidos" | Ejecuta `download` y después `build` |
 | "Falta actualizar la temporada actual" o "Todavía no hay un modelo activo" | Ejecuta `update` y revisa la página **Datos** |

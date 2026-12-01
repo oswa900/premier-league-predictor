@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 import pytest
+from threadpoolctl import threadpool_info, threadpool_limits
 
 from plp.evaluation import walkforward as W
 from plp.evaluation.protocol import Protocol
@@ -77,6 +78,21 @@ def test_training_is_reproducible_and_ignores_the_future(p, model):
     last = max(m.day for m in synthetic() if m.day <= CUTOFF)
     past = [replace(m, home_goals=9) if m.day == last else m for m in synthetic()]
     assert train(p, past).version != model.version
+
+
+def test_training_always_uses_one_thread(p, monkeypatch):
+    """Con varios hilos cambian los últimos decimales, y con ellos la versión del modelo."""
+    used = []
+    original = L.fit_goals
+
+    def spy(*args):
+        used.extend(x["num_threads"] for x in threadpool_info() if x["user_api"] == "blas")
+        return original(*args)
+
+    monkeypatch.setattr(L, "fit_goals", spy)
+    with threadpool_limits(4):
+        train(p, synthetic())
+    assert used and set(used) == {1}
 
 
 def test_model_cannot_use_data_after_the_allowed_date(p, model):

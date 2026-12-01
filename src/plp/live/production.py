@@ -89,7 +89,8 @@ def train(
     if not window:
         raise ModelError("No hay partidos para entrenar")
     rng = np.random.default_rng(protocol.seed)
-    # Un solo hilo, como en la validación. En cálculos tan pequeños, usar más hilos puede ser más lento.
+    # Un solo hilo, como en la validación. Con más hilos, cambian los últimos decimales y la versión del modelo. Además,
+    # en cálculos tan pequeños puede ser más lento.
     with threadpool_limits(1):
         fits = [fit_goals(MatchTable(window, protocol.pandemic), cutoff, settings)]
         for _ in range(rules["uncertainty_samples"]):
