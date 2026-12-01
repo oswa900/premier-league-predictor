@@ -18,7 +18,9 @@ La pregunta principal es si podemos mejorar las probabilidades del mercado con i
 - **No hay cuotas históricas** gratuitas y permitidas para 2019-2024. Por eso, el modelo no se pudo comparar con el
   mercado, y no hay ROI ni CLV.
 - **El modelo no superó la prueba de resultados**, así que esta versión no puede recomendar apuestas.
-- **Las cuotas actuales son solo un piloto.** Ningún partido del piloto cuenta como evidencia.
+- **El piloto en vivo no llegó a recopilar datos.** Las capturas programadas y el guardado de pronósticos funcionan en
+  las pruebas con datos inventados, pero la tarea automática se detuvo antes de la primera captura real. Si se reanuda,
+  sus partidos tampoco contarán como evidencia.
 
 Comparar el modelo con el mercado necesita un protocolo nuevo, publicado antes de empezar, y partidos nuevos. Con el
 tamaño de muestra del [protocolo actual](docs/protocolo.md), tomaría más de cinco temporadas.

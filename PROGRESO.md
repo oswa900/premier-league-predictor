@@ -14,7 +14,7 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 | 5. Mercado en vivo | **Terminada con alcance reducido** (30/11/2026): capturas piloto y Víspera informativa. Los bloques A y B no se iniciaron |
 | 6. Automatización | **Terminada** (30/11/2026). Se autorizó y se creó la tarea de Windows |
 | 7. Web completa | **Terminada** (30/11/2026) |
-| 8. Entrega | **Terminada** (30/11/2026). El piloto sigue en marcha |
+| 8. Entrega | **Terminada** (30/11/2026). El proyecto se cerró el 01/12/2026, sin iniciar el piloto en vivo |
 
 ## Decisiones aprobadas (30/11/2026)
 
@@ -43,6 +43,10 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
     partidos del piloto **nunca** cuentan como evidencia. La mezcla 90/10 y los bloques A y B quedan para una versión
     futura, con un protocolo nuevo y partidos nuevos. La prueba única no se repite y su resultado negativo no se oculta.
 11. **Tarea de Windows:** se autorizó `Vispera-PremierLeague-Update`. No cambia la de Liga MX.
+12. **Cierre (01/12/2026):** el proyecto queda como portafolio y se eliminó la tarea de Windows **antes de la primera
+    captura real**. El historial está vacío: no hay capturas ni pronósticos guardados. Solo se gastaron 3 créditos, en la
+    prueba de cobertura. El código de la automatización se conserva, y la tarea se puede volver a crear con
+    `install-task`.
 
 ## Cambios durante el desarrollo
 
@@ -218,22 +222,23 @@ uso](docs/uso.md#comandos). Para revisar el próximo commit y todo el historial:
 .\.venv\Scripts\python scripts\check_repo.py --history
 ```
 
-## Sin probar o pendiente
+## Sin probar
 
-- **Las primeras capturas y los primeros pronósticos reales.** La primera captura corresponde al 01/12/2026, de 17:00 a
-  17:55 de Londres (11:00 a 11:55 en el centro de México). Solo se probaron con datos inventados. **La PC debe estar
-  encendida, con la sesión iniciada y sin suspenderse.**
+- **Las capturas programadas y el guardado de pronósticos reales.** Solo se probaron con datos inventados, porque la tarea
+  se eliminó antes de la primera captura. La única consulta real de cuotas fue la prueba de cobertura.
 - El cierre de un pronóstico con un resultado real y el retraso de los resultados de football-data.org.
 - Un cambio de horario real y el funcionamiento durante semanas. Los cambios de horario se probaron con fechas
   simuladas.
 - La fecha de reinicio de los créditos de The Odds API.
 - **Si el modelo puede mejorar al mercado.** Con esta versión no se puede saber.
 
-## Siguiente paso
+## Si se retoma el proyecto
 
-1. Revisar la página **Datos** y `history` después de la primera captura, y hacer una copia con `backup`.
-2. Dejar funcionando el piloto y revisar las capturas perdidas, la cobertura y los créditos. **No usar sus resultados para
-   elegir modelos, pesos o umbrales.**
+1. Actualizar los datos con `update` y revisar la página **Datos**. Si hay una captura pendiente en ese horario, `update`
+   también la intentará y puede gastar créditos. Las capturas y los pronósticos que no se hicieron desde el 01/12/2026 se
+   registrarán como **perdidos**, sin completarse después. Es lo esperado.
+2. Crear la tarea con `install-task` solo si se quiere iniciar el piloto. **No usar sus resultados para elegir modelos,
+   pesos o umbrales.**
 3. Si se retoma la comparación con el mercado, primero hay que publicar un **protocolo nuevo**, con la mezcla, la casa,
    el tamaño de la muestra, la fecha de inicio y la tolerancia entre 1X2 y hándicap. Solo contarán los partidos
    posteriores. Con los tamaños actuales, los bloques A y B tomarían más de 5 temporadas, y unas 9 para el hándicap.
@@ -246,4 +251,4 @@ El código de `models`, `evaluation` y `data`, entre otros archivos, forma parte
 [arquitectura](docs/arquitectura.md#cómo-hacer-cambios) tiene la lista y explica qué hacer si cambia. **No se deben
 cambiar `reports/test.json`, `reports/test_usage.json` ni `config/frozen.json`.**
 
-La tarea de Windows usa los archivos de esta carpeta: elimínala antes de hacer cambios grandes.
+Si vuelves a crear la tarea de Windows, usará los archivos de esta carpeta: elimínala antes de hacer cambios grandes.
