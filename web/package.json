@@ -1,0 +1,17 @@
+{
+  "name": "vispera-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "preact": "11.2.0"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  }
+}

@@ -135,6 +135,7 @@ def test_content_check_finds_secrets_and_personal_data():
     assert check_repo.check_blob("a.md", check_repo.EMAIL.encode(), []) == []
     # Una imagen también puede contener una clave en sus metadatos.
     assert check_repo.check_blob("a.png", FAKE.encode(), [FAKE.encode()])
+    assert check_repo.check_blob("a.woff2", FAKE.encode(), [FAKE.encode()])
 
 
 def test_attribution_is_rejected(tmp_path):

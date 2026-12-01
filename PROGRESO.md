@@ -8,8 +8,8 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 |---|---|
 | 0. Base | **Terminada** (30/11/2026) |
 | 1. Datos | **Terminada** (30/11/2026) |
-| 2. Flujo completo | **En pausa: falta aprobar el diseño visual**. La web no se ha empezado a programar |
-| 3. Protocolo y modelos | Pendiente |
+| 2. Flujo completo | **Terminada** (30/11/2026). Se aprobaron el nombre "Víspera" y el diseño |
+| 3. Protocolo y modelos | Siguiente |
 | 4. Prueba de resultados (una sola vez) | Pendiente. **No se ha usado** |
 | 5. Mercado en vivo | Pendiente |
 | 6. Automatización | Pendiente: pedir permiso antes de crear la tarea de Windows |
@@ -43,7 +43,8 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
 
 - **Sin pandas (30/11/2026):** Smart App Control, una protección de Windows, bloqueó un archivo de pandas 3.1.2. No se
   desactivó ni se evadió la protección. Se quitó pandas; NumPy, SQLite y `csv` cubren lo necesario. Las demás bibliotecas
-  de Python cargaron bien. **Aún no se ha comprobado** si bloquea las herramientas de Node o el navegador de Playwright.
+  de Python cargaron bien. TypeScript 7.0.2, Vite 8.4.0 y Edge con Playwright también funcionaron con la protección
+  activa.
 
 - **Wikipedia sin API (30/11/2026):** `robots.txt` excluye `/w/`, donde está `api.php`. Solo se descargan artículos
   normales, de uno en uno y con 5 segundos entre solicitudes. Se autorizó incluir el enlace a este proyecto en la
@@ -52,6 +53,17 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
   `objects/<huella>`, y sus nombres están en `manifest.jsonl`.
 - **Registros de `httpx` desactivados:** pueden mostrar URLs completas, y la clave de The Odds API va en la URL.
 - **Championship:** football-charts sirve como segunda fuente de 2023-24 a 2025-26.
+
+- **Web (30/11/2026):** Preact 11.2.0, compilado con Vite y TypeScript. La tipografía Archivo y su licencia están en el
+  proyecto. `npm` no ejecuta scripts de instalación. La API local solo permite leer datos.
+- **Modelo piloto `pilot-elo-1`:** usa valores fijos que no se ajustaron: K = 20, localía = 65, empate = 0.68, e inicio de
+  1500 en Premier y 1350 en Championship. Sus pronósticos se marcan como no evaluables y **nunca contarán como
+  evidencia**. La Championship 2026-27 no se usa porque openfootball solo tiene 95 resultados.
+- **Cierres:** los pronósticos se guardan durante la hora anterior, y la hora se vuelve a consultar antes de guardar. Si
+  se pierde un cierre, no se calcula después. Si cambia la fecha de un partido, el pronóstico se retira. Las decisiones
+  anteriores al 01/12/2026 no cuentan como perdidas, porque el historial todavía no existía.
+- **`live/forecast.py` lee los datos reservados para la prueba**, solo para actualizar la fuerza de los equipos. No
+  calcula métricas con ellos.
 
 ## Comprobaciones
 
@@ -81,42 +93,24 @@ Este archivo permite continuar el proyecto en otra sesión. Se actualiza al term
   con openfootball. Para 2026-27 hay 120 resultados confirmados y ninguno sin confirmar. El detalle está en
   [docs/datos.md](docs/datos.md).
 
+- **Fase 2:** pasan 210 pruebas sin internet y 19 en Edge. Se probó la fuga de datos en **todo el flujo**: cambiar
+  resultados desde D−1 no modifica el pronóstico, pero cambiarlos hasta D−2 sí. Con datos reales, los 30 partidos
+  próximos coincidían en la consola, la API y la web. El servidor solo escuchaba en `127.0.0.1`. Las pruebas de Edge usan
+  datos inventados en una carpeta aparte e incluyen clics, errores, teclado, seguridad, cuatro tamaños y ambos temas.
+  Encontraron un texto que sobresalía a 320 px solo en algunas fechas, y se corrigió.
+- **Aviso pendiente:** la herramienta de pruebas de FastAPI recomienda cambiar `httpx` por `httpx2` en el futuro. No
+  afecta a la aplicación.
+
 ## Comandos
 
-Desde la carpeta del proyecto, en PowerShell:
+La [instalación y los comandos](README.md#instalación) están en el README. Para revisar el próximo commit y todo el
+historial:
 
 ```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\python -m pip install --require-hashes -r requirements.lock -r requirements-dev.lock
-git config core.hooksPath .githooks                       # Activa los controles de cada commit
-.\.venv\Scripts\python -m pytest                          # Pruebas sin internet
-
-$env:PYTHONPATH = 'src'                                  # Necesario en cada ventana para los comandos plp
-.\.venv\Scripts\python -m plp download                  # Descarga los originales históricos (unos 3 minutos)
-.\.venv\Scripts\python -m plp build                     # Cruza los datos y aplica los controles
-.\.venv\Scripts\python -m plp season                    # Actualiza la temporada actual (--offline: sin descargar)
-.\.venv\Scripts\python -m plp odds-check                # CUESTA hasta 3 créditos. No hace falta repetirlo
-
-.\.venv\Scripts\python scripts\check_repo.py --history    # Revisa el próximo commit y el historial
+.\.venv\Scripts\python scripts\check_repo.py --history
 ```
-
-Las claves van en `config/local.properties` (Git lo ignora). Usa `config/local.properties.example` como guía. La clave
-de The Odds API se lee desde Liga MX y no se copia.
 
 ## Siguiente paso
 
-**Esperar la aprobación del diseño.** La propuesta, "Víspera", está en `reports/private/propuesta/` y no se sube a Git.
-Incluye la portada y un partido, en computadora y celular, y en modo claro y oscuro. Los partidos y horarios son reales;
-las probabilidades, las cuotas y los datos que influyen son inventados y están marcados como ejemplo.
-
-- **Idea:** la portada destaca el cierre de los pronósticos y agrupa los partidos por hora de inicio.
-- **Colores:** local en azul, empate en gris y visitante en naranja. El azul y el naranja pasaron el validador de
-  daltonismo en ambos temas. El texto y los porcentajes también identifican cada resultado.
-- **Tipografía:** Archivo 5.3.0, con licencia OFL-1.1. Si se aprueba, se guardará en el proyecto con su licencia, sin
-  servicios externos.
-- **Comprobado en Edge:** las 8 capturas no tuvieron errores de JavaScript ni contenido fuera de la pantalla. **No se
-  probaron los clics.**
-- **Por corregir al programar la web:** en la gráfica de cuotas, la etiqueta 1.46 cruza una línea de la cuadrícula.
-
-Si se aprueba, el siguiente paso es crear el primer flujo completo con la frecuencia histórica y Elo. También hay que
-comprobar si Smart App Control permite usar las herramientas de Node.
+Fase 3: escribir el protocolo y guardar su huella en un commit **antes de entrenar**. Después, implementar las métricas,
+los modelos y la validación temporal anidada, solo con los datos de desarrollo.

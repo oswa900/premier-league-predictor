@@ -59,8 +59,10 @@ def _read_db(path: Path) -> list[Match]:
 
 def publish(paths: Paths, result: Result, raw_hashes: list[str]) -> dict[str, Any]:
     """Guarda una versión y la activa solo si pasó los controles."""
-    dev = [m for m in result.matches if m.day < SEAL_DATE]
-    sealed = [m for m in result.matches if m.day >= SEAL_DATE]
+    # Es el mismo orden que usa _read_db. La versión no depende del orden en que llegan los partidos.
+    matches = sorted(result.matches, key=lambda m: (m.day, m.league, m.home))
+    dev = [m for m in matches if m.day < SEAL_DATE]
+    sealed = [m for m in matches if m.day >= SEAL_DATE]
     report: dict[str, Any] = {
         "ok": result.ok,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),

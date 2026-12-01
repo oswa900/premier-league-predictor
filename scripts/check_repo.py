@@ -24,7 +24,7 @@ ALLOWED = (
     "requirements*.in", "requirements*.lock", "config/*.csv", "config/*.json",
     "config/local.properties.example", "docs/*.md", "docs/img/*.png", "reports/*.json", "reports/*.md",
     "scripts/*.py", "src/plp/*.py", "tests/*.py", "tests/fixtures/*",
-    "web/*.json", "web/*.html", "web/*.ts", "web/src/*", "web/public/*",
+    "web/.npmrc", "web/*.json", "web/*.html", "web/*.ts", "web/src/*", "web/public/*",
 )
 # Aunque el nombre coincida con un patrón permitido, estos archivos nunca se incluyen.
 FORBIDDEN = ("config/local.properties", "*.local.properties", "*.sqlite*", "data/*", "models/*", "logs/*",
@@ -77,7 +77,8 @@ def check_blob(name: str, data: bytes, secrets: list[bytes]) -> list[str]:
         problems.append("archivo demasiado grande")
     if any(s in data for s in secrets):
         problems.append("contiene una clave local")
-    if name.endswith(".png"):
+    # En archivos binarios, los demás patrones darían falsas alarmas. Las claves locales ya se buscaron.
+    if name.endswith((".png", ".woff2")):
         return problems
     for reason, pattern in PATTERNS.items():
         if pattern.search(data):

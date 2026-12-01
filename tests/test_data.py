@@ -356,6 +356,13 @@ def test_same_data_gives_the_same_version(paths):
     assert publish(paths, changed, ["a"])["version"] != a["version"]
 
 
+def test_version_does_not_depend_on_the_input_order(paths):
+    a = publish(paths, sample(), ["a"])
+    other = sample()
+    other.matches.reverse()
+    assert publish(paths, other, ["a"])["version"] == a["version"]
+
+
 def test_modified_data_is_detected(paths):
     import sqlite3
     from contextlib import closing
@@ -373,7 +380,8 @@ def test_no_data_gives_a_clear_error(paths):
 
 
 # Agregar un módulo a esta lista es una decisión deliberada que debe justificarse.
-MAY_USE_SEALED = {"data/builds.py"}
+# live/forecast.py actualiza la fuerza de los equipos en vivo, pero no calcula métricas.
+MAY_USE_SEALED = {"data/builds.py", "live/forecast.py"}
 
 
 def test_only_approved_modules_can_use_the_sealed_data():

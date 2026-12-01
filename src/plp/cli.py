@@ -6,13 +6,17 @@ import argparse
 import json
 import sys
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
-from plp.data.builds import publish
+from plp.api.service import Service
+from plp.data.builds import DataError, publish
 from plp.data.rawstore import CorruptRaw, RawStore
 from plp.data.reconcile import build
 from plp.data.teams import TeamError, Teams
 from plp.live.credits import CreditLedger, CreditsBlocked
+from plp.live.forecast import ForecastError, update_history
+from plp.live.ledger import LedgerError
 from plp.live.oddsapi import MARKETS, OddsApi, OddsApiError
 from plp.live.season import SeasonError, rebuild, refresh
 from plp.lock import Busy, ProcessLock
@@ -83,6 +87,63 @@ def cmd_season(paths: Paths, args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+MEXICO = ZoneInfo("America/Mexico_City")
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _mexico(value: str) -> str:
+    return f"{datetime.fromisoformat(value).astimezone(MEXICO):%d/%m/%Y %H:%M}"
+
+
+def cmd_forecast(paths: Paths, args: argparse.Namespace) -> int:
+    done = update_history(paths, _now)
+    print(f"Historial: {done['forecast']} pronósticos guardados, {done['missed']} perdidos, "
+          f"{done['result']} cerrados y {done['withdrawn']} retirados")
+    return 0
+
+
+def cmd_today(paths: Paths, args: argparse.Namespace) -> int:
+    data = Service(paths, _now).home()
+    if args.json:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        return 0
+    labels = {"saved": "guardado", "preview": "vista previa", "missing": "sin pronóstico antes del cierre"}
+    print("Hora del centro de México. Pronósticos piloto: no cuentan como evidencia. Sin apuesta.")
+    for d in data["days"]:
+        print(f"\n{d['day']} (fecha de Londres). Cierre: {_mexico(d['decision'])}")
+        for m in d["matches"]:
+            p = m["prediction"]
+            odds = " / ".join(f"{100 * x:.1f}%" for x in p["elo"]) if p else "-"
+            print(f"  {_mexico(m['kickoff'])[11:]}  {m['home']['name']} - {m['away']['name']}: {odds} "
+                  f"({labels[m['state']]})")
+            for problem in m["problems"]:
+                print(f"         {problem}")
+    print(f"\n{data['attribution']}. Solo para mayores de 18 años. Apostar puede hacerte perder dinero.")
+    return 0
+
+
+def cmd_history(paths: Paths, args: argparse.Namespace) -> int:
+    data = Service(paths, _now).history()
+    c = data["counts"]
+    print(f"Historial sin cambios detectados. Pendientes: {c['pending']}. Cerrados: {c['closed']}. "
+          f"Perdidos: {c['missed']}. Retirados: {c['withdrawn']}.")
+    for i in data["items"]:
+        score = "-".join(map(str, i["score"])) if i["score"] else "sin resultado"
+        print(f"  {i['day']}  {i['home']['name']} - {i['away']['name']}: {i['status']}, {score}")
+    return 0
+
+
+def cmd_serve(paths: Paths, args: argparse.Namespace) -> int:
+    from plp.api.server import HOST, serve
+
+    print(f"Abre http://{HOST}:{args.port}. Para cerrar, pulsa Ctrl+C.", flush=True)
+    serve(paths, args.port)
+    return 0
+
+
 def cmd_odds_check(paths: Paths, args: argparse.Namespace) -> int:
     """Prueba la cobertura de mercados. Cuesta hasta 3 créditos del presupuesto de pruebas."""
     try:
@@ -142,6 +203,16 @@ def build_parser() -> argparse.ArgumentParser:
     season = commands.add_parser("season", help="actualiza el calendario y los resultados de la temporada")
     season.add_argument("--offline", action="store_true", help="usa los últimos originales, sin descargar")
     season.set_defaults(run=cmd_season, writes=True)
+    forecast = commands.add_parser("forecast", help="guarda los pronósticos a tiempo y cierra los terminados")
+    forecast.set_defaults(run=cmd_forecast, writes=True)
+    today = commands.add_parser("today", help="muestra los próximos partidos")
+    today.add_argument("--json", action="store_true", help="muestra los mismos datos que recibe la web")
+    today.set_defaults(run=cmd_today, writes=False)
+    history = commands.add_parser("history", help="comprueba y muestra el historial")
+    history.set_defaults(run=cmd_history, writes=False)
+    server = commands.add_parser("serve", help="abre la web, solo en esta PC")
+    server.add_argument("--port", type=int, default=7171)
+    server.set_defaults(run=cmd_serve, writes=False)
     return parser
 
 
@@ -151,11 +222,14 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8")
     args = build_parser().parse_args(argv)
     paths = default_paths()
-    if not args.writes:
-        return args.run(paths, args)
     try:
+        if not args.writes:
+            return args.run(paths, args)
         with ProcessLock(paths.lock):
             return args.run(paths, args)
     except Busy as e:
         print(e, file=sys.stderr)
         return 2
+    except (DataError, ForecastError, LedgerError) as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 1
