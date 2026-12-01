@@ -66,9 +66,15 @@ class EloParams:
             raise ValueError("Parámetros de Elo no válidos")
 
 
-def elo_ratings(matches: Iterable[Played], cutoff: date, params: EloParams = EloParams()) -> dict[str, float]:
-    """Fuerza de cada equipo después de todos los partidos hasta la fecha límite."""
-    ratings: dict[str, float] = {}
+def elo_ratings(
+    matches: Iterable[Played], cutoff: date, params: EloParams = EloParams(),
+    initial: dict[str, float] | None = None,
+) -> dict[str, float]:
+    """Fuerza de cada equipo después de los partidos hasta la fecha límite.
+
+    `initial` permite continuar desde un estado anterior. En ese caso, todos los partidos deben ser posteriores a él.
+    """
+    ratings = dict(initial or {})
     start = {"PL": params.start_pl, "CH": params.start_ch}
     batch: list[Played] = []
 

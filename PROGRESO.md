@@ -120,5 +120,20 @@ historial:
 
 ## Siguiente paso
 
-Fase 3: implementar las métricas, los modelos y la validación anidada como indica el protocolo. Probar primero los
-cálculos con datos inventados y después ejecutar la validación, solo con datos de desarrollo.
+La fase 3 está en pausa. **Todavía no se han entrenado ni evaluado los modelos del protocolo con datos reales, y la
+prueba final no se ha usado.**
+
+- **Con pruebas:** métricas, marcadores, Poisson, Dixon-Coles, modelo bayesiano, variables y clasificadores. Las 49
+  pruebas de `tests/test_models.py` solo usan datos inventados.
+- **Sin ejecutar ni probar:** en `src/plp/evaluation/`, `bayes_check.py` (simulaciones), `selection.py` (reglas de
+  selección) y `walkforward.py` (pronósticos en orden cronológico y calibración). **No se deben usar con datos reales
+  hasta probarlos.**
+
+Para continuar:
+
+1. Probar esos tres archivos con datos inventados, incluida la fuga de datos y que el resultado no dependa de la
+   cantidad de procesos.
+2. Programar y probar el informe de validación, con todas las configuraciones y sus resultados negativos.
+3. Subir ese código **antes** de usar datos reales.
+4. Comprobar el modelo bayesiano con las simulaciones del protocolo y ejecutar la validación solo con datos de
+   desarrollo.
