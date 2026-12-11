@@ -1,5 +1,7 @@
 # Víspera
 
+[![Pruebas](https://github.com/oswa900/premier-league-predictor/actions/workflows/ci.yml/badge.svg)](https://github.com/oswa900/premier-league-predictor/actions/workflows/ci.yml)
+
 Pronósticos de la Premier League con datos comprobables. Cada pronóstico se cierra a las **18:00 de Londres del día
 anterior al partido**. Después, ya no cambia.
 
